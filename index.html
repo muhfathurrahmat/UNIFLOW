@@ -1,0 +1,2759 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unimath SKANEL — Layanan Log In &amp; Pembelajaran Interaktif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Montserrat & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        :root {
+            --purple-bg: #46178f;
+            --purple-dark: #25076b;
+            --purple-shape: #581cb8;
+            --purple-header: #311068;
+            --key-green: #26890c;
+            --key-yellow: #ffa602;
+            --key-blue: #1368ce;
+            --key-red: #e21b3c;
+            --key-purple: #864cbf;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--purple-bg);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #ffffff;
+            overflow-x: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .font-brand {
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: -0.03em;
+        }
+
+        /* =========================================================
+           DEKORASI LATAR BELAKANG GEOMETRIS UNGU
+           ========================================================= */
+        .bg-geometric-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-circle-right {
+            position: absolute;
+            width: 82vmax;
+            height: 82vmax;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, rgba(124, 58, 237, 0.55), rgba(88, 28, 184, 0.35));
+            top: 8%;
+            right: -34vmax;
+        }
+
+        .bg-diagonal-left {
+            position: absolute;
+            width: 90vmax;
+            height: 90vmax;
+            background: rgba(34, 8, 92, 0.42);
+            transform: rotate(38deg);
+            bottom: -48vmax;
+            left: -38vmax;
+        }
+
+        /* =========================================================
+           TOP NAVIGATION BAR & TOMBOL KEYBOARD KEYCAP + SPIN
+           ========================================================= */
+        .top-nav-bar {
+            background: linear-gradient(180deg, rgba(38, 10, 88, 0.96) 0%, rgba(49, 16, 104, 0.92) 100%);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 4px 20px rgba(18, 4, 48, 0.45);
+        }
+
+        .keycap-btn {
+            position: relative;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 66px;
+            padding: 6px 10px 7px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-bottom: 4px solid rgba(18, 4, 48, 0.85);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+            color: rgba(255, 255, 255, 0.88);
+            cursor: pointer;
+            user-select: none;
+            transition:
+                transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                box-shadow 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+                border-bottom-width 0.15s ease,
+                background 0.25s ease,
+                color 0.2s ease;
+        }
+
+        .keycap-btn::after {
+            content: attr(data-key);
+            position: absolute;
+            top: 3px;
+            right: 5px;
+            font-size: 9px;
+            font-weight: 800;
+            line-height: 1;
+            color: rgba(255, 255, 255, 0.42);
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .keycap-btn:hover {
+            transform: translateY(-5px) scale(1.04);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.09) 100%);
+            border-bottom-width: 7px;
+            box-shadow: 0 12px 20px rgba(15, 3, 42, 0.5), 0 0 14px var(--key-glow, rgba(168, 85, 247, 0.55)), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            color: #ffffff;
+        }
+
+        .keycap-btn:active,
+        .keycap-btn.key-pressed {
+            transform: translateY(3px) scale(0.97) !important;
+            border-bottom-width: 1px !important;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(0, 0, 0, 0.35) !important;
+        }
+
+        .keycap-btn.active-tab {
+            background: linear-gradient(180deg, rgba(134, 76, 191, 0.58) 0%, rgba(92, 43, 148, 0.48) 100%);
+            border-color: rgba(255, 255, 255, 0.38);
+            border-bottom: 4px solid #24094a;
+            color: #ffffff;
+            box-shadow: 0 6px 14px rgba(18, 4, 48, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+
+        .key-icon-tile {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #ffffff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        body.anim-both .keycap-btn:hover .key-icon-tile,
+        body.anim-spin .keycap-btn:hover .key-icon-tile {
+            transform: rotate(360deg) scale(1.12);
+        }
+
+        body.anim-spin .keycap-btn:hover {
+            transform: translateY(-1px);
+            border-bottom-width: 4px;
+        }
+
+        body.anim-pop .keycap-btn:hover .key-icon-tile {
+            transform: scale(1.12);
+        }
+
+        @keyframes spinBurst {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(200deg) scale(1.22); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+        .spin-burst {
+            animation: spinBurst 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        /* =========================================================
+           KARTU LOGIN PUTIH & TOMBOL TACTILE
+           ========================================================= */
+        .pin-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 8px 28px rgba(18, 4, 48, 0.38);
+            color: #333333;
+        }
+
+        .pin-input {
+            border: 2px solid #cccccc;
+            border-radius: 6px;
+            color: #222222;
+            font-weight: 700;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .pin-input:focus {
+            outline: none;
+            border-color: #46178f;
+            box-shadow: 0 0 0 3px rgba(70, 23, 143, 0.18);
+        }
+
+        .btn-join-dark {
+            background-color: #333333;
+            color: #ffffff;
+            border-radius: 6px;
+            border-bottom: 4px solid #1a1a1a;
+            font-weight: 800;
+            transition: transform 0.15s ease, background-color 0.2s ease, border-bottom-width 0.15s ease;
+        }
+        .btn-join-dark:hover {
+            background-color: #262626;
+            transform: translateY(-1px);
+        }
+        .btn-join-dark:active {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+        }
+
+        .btn-tactile-color {
+            border-bottom-width: 4px;
+            transition: transform 0.15s ease, filter 0.2s ease, border-bottom-width 0.15s ease;
+        }
+        .btn-tactile-color:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+        .btn-tactile-color:active {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+        }
+
+        @keyframes panelFadeIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .panel-animate {
+            animation: panelFadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+    </style>
+</head>
+<body class="anim-both">
+
+    <!-- Dekorasi Latar Belakang -->
+    <div class="bg-geometric-layer" aria-hidden="true">
+        <div class="bg-circle-right"></div>
+        <div class="bg-diagonal-left"></div>
+    </div>
+
+    <!-- ===============================================================
+         HEADER NAVIGASI ATAS (GAYA TOMBOL KEYBOARD + SPIN)
+         =============================================================== -->
+    <header class="top-nav-bar sticky top-0 z-40 w-full">
+        <div class="max-w-7xl mx-auto px-2.5 sm:px-5 py-2 flex items-center justify-between gap-2">
+
+            <!-- Brand Mini Kiri -->
+            <button type="button" onclick="switchTab('bergabung')" class="flex items-center gap-2 text-left group focus:outline-none flex-shrink-0 cursor-pointer">
+                <div class="leading-none">
+                    <span class="font-brand font-black text-base sm:text-lg tracking-tight text-white block">Unimath</span>
+                    <span class="inline-block mt-0.5 px-1.5 py-0.5 text-[9px] font-black uppercase rounded bg-white text-[#46178f] tracking-wider">SKANEL</span>
+                </div>
+            </button>
+
+            <!-- 5 Tombol Menu Keycap Interaktif -->
+            <nav aria-label="Menu Utama" class="flex items-center gap-1.5 sm:gap-2.5 overflow-x-auto py-1 px-1">
+                <!-- Menu 1: Jelajahi (Matriks Asesmen TKA) -->
+                <button type="button" id="tab-jelajahi" data-key="1" onclick="handleMenuClick(this, 'jelajahi')" onmouseenter="playHoverTick()"
+                        style="--key-glow: rgba(38, 137, 12, 0.75);"
+                        class="keycap-btn" title="Tekan tombol 1 atau klik">
+                    <span class="key-icon-tile" style="background-color: var(--key-green);">
+                        <i class="ph-fill ph-compass"></i>
+                    </span>
+                    <span class="text-[10px] sm:text-[11px] font-bold mt-1 tracking-tight">Jelajahi</span>
+                </button>
+
+                <!-- Menu 2: Belajar (Matematika Kelas 10) -->
+                <button type="button" id="tab-belajar" data-key="2" onclick="handleMenuClick(this, 'belajar')" onmouseenter="playHoverTick()"
+                        style="--key-glow: rgba(255, 166, 2, 0.75);"
+                        class="keycap-btn" title="Tekan tombol 2 atau klik">
+                    <span class="key-icon-tile" style="background-color: var(--key-yellow);">
+                        <i class="ph-fill ph-graduation-cap"></i>
+                    </span>
+                    <span class="text-[10px] sm:text-[11px] font-bold mt-1 tracking-tight">Belajar</span>
+                </button>
+
+                <!-- Menu 3: Tugas (Upload & Daftar PDF Tugas) -->
+                <button type="button" id="tab-presentasi" data-key="3" onclick="handleMenuClick(this, 'presentasi')" onmouseenter="playHoverTick()"
+                        style="--key-glow: rgba(19, 104, 206, 0.75);"
+                        class="keycap-btn" title="Tekan tombol 3 atau klik">
+                    <span class="key-icon-tile" style="background-color: var(--key-blue);">
+                        <i class="ph-fill ph-clipboard-text"></i>
+                    </span>
+                    <span class="text-[10px] sm:text-[11px] font-bold mt-1 tracking-tight">Tugas</span>
+                </button>
+
+                <!-- Menu 4: Kumpul (Upload Jawaban Tugas Siswa) -->
+                <button type="button" id="tab-buat" data-key="4" onclick="handleMenuClick(this, 'buat')" onmouseenter="playHoverTick()"
+                        style="--key-glow: rgba(226, 27, 60, 0.75);"
+                        class="keycap-btn" title="Tekan tombol 4 atau klik">
+                    <span class="key-icon-tile" style="background-color: var(--key-red);">
+                        <i class="ph-fill ph-upload-simple"></i>
+                    </span>
+                    <span class="text-[10px] sm:text-[11px] font-bold mt-1 tracking-tight">Kumpul</span>
+                </button>
+
+                <!-- Menu 5: Log In / Masuk -->
+                <button type="button" id="tab-bergabung" data-key="5" onclick="handleMenuClick(this, 'bergabung')" onmouseenter="playHoverTick()"
+                        style="--key-glow: rgba(168, 85, 247, 0.85);"
+                        class="keycap-btn active-tab" title="Tekan tombol 5 atau klik">
+                    <span class="key-icon-tile" style="background: linear-gradient(135deg, #e21b3c 0%, #ffa602 50%, #26890c 100%);">
+                        <i class="ph-fill ph-sign-in"></i>
+                    </span>
+                    <span class="text-[10px] sm:text-[11px] font-bold mt-1 tracking-tight">Masuk</span>
+                </button>
+            </nav>
+
+            <!-- Kontrol Animasi & Suara (Desktop) -->
+            <div class="hidden md:flex items-center gap-1.5 flex-shrink-0">
+                <button type="button" id="btn-anim-mode" onclick="cycleAnimMode()"
+                        class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[11px] font-bold flex items-center gap-1.5 transition cursor-pointer"
+                        title="Ubah mode animasi menu">
+                    <i class="ph-bold ph-arrows-clockwise text-amber-300"></i>
+                    <span id="anim-mode-label">Spin + Keycap</span>
+                </button>
+                <button type="button" id="btn-sound-toggle" onclick="toggleSound()"
+                        class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-sm transition cursor-pointer"
+                        title="Aktif/Nonaktifkan efek suara ketikan">
+                    <i id="sound-icon" class="ph-fill ph-speaker-high text-emerald-300"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===============================================================
+         KONTEN UTAMA (DINAMIS SESUAI MENU YANG DIPILIH)
+         =============================================================== -->
+    <main class="relative z-10 flex-1 flex flex-col justify-center items-center px-4 py-6">
+
+        <!-- Badge Bahasa ID di Pojok Kanan Atas Area Utama -->
+        <div class="w-full max-w-6xl flex justify-end mb-2 sm:mb-0 sm:fixed sm:top-20 sm:right-5 z-20 pointer-events-auto">
+            <button type="button" onclick="toggleLanguageBadge()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#191627] text-xs font-extrabold shadow-md hover:scale-105 transition cursor-pointer">
+                <i class="ph-bold ph-globe text-sm text-[#46178f]"></i>
+                <span id="lang-label">ID</span>
+            </button>
+        </div>
+
+        <!-- 1. TAMPILAN UTAMA: LAYANAN LOG IN UNIMATH SKANEL -->
+        <section id="panel-bergabung" class="content-panel panel-animate w-full max-w-[380px] mx-auto my-auto flex flex-col items-center">
+            <!-- Brand Title -->
+            <div class="text-center mb-5 select-none">
+                <h1 class="font-brand font-black text-4xl sm:text-5xl text-white drop-shadow-[0_4px_12px_rgba(0,0,0,0.3)]">
+                    Unimath SKANEL
+                </h1>
+                <p class="text-xs font-bold text-white/85 mt-1.5 tracking-wide">
+                    Portal Pembelajaran Digital &amp; Layanan Log In Siswa/Guru
+                </p>
+            </div>
+
+            <!-- Kartu Putih Layanan Log In -->
+            <div class="pin-card w-full p-5 sm:p-6">
+                <!-- FORM LOGIN -->
+                <div id="login-form-box">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#46178f]">Layanan Log In</span>
+                        <span id="login-role-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-[#46178f]">Akun Siswa</span>
+                    </div>
+
+                    <!-- Pemilih Peran -->
+                    <div class="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-slate-100 mb-4 text-xs font-extrabold">
+                        <button type="button" id="role-btn-siswa" onclick="selectLoginRole('Siswa')"
+                                class="py-1.5 rounded-md bg-white text-[#46178f] shadow-sm transition cursor-pointer">
+                            Siswa
+                        </button>
+                        <button type="button" id="role-btn-guru" onclick="selectLoginRole('Guru')"
+                                class="py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                            Guru
+                        </button>
+                        <button type="button" id="role-btn-admin" onclick="selectLoginRole('Admin')"
+                                class="py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                            Admin
+                        </button>
+                    </div>
+
+                    <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-3">
+                        <div>
+                            <label for="login-username" class="block text-[11px] font-extrabold text-slate-600 mb-1">Email atau NISN / NIP</label>
+                            <input type="text" id="login-username" required autocomplete="username"
+                                   placeholder="Contoh: siswa@skanel.sch.id"
+                                   class="pin-input w-full py-2.5 px-3 text-sm bg-white" />
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label for="login-password" class="block text-[11px] font-extrabold text-slate-600">Kata Sandi</label>
+                                <button type="button" onclick="showToast('Hubungi admin sekolah atau klik tombol Daftar Siswa untuk membuat akun baru.')"
+                                        class="text-[11px] font-bold text-[#46178f] hover:underline cursor-pointer">
+                                    Lupa sandi?
+                                </button>
+                            </div>
+                            <div class="relative">
+                                <input type="password" id="login-password" required autocomplete="current-password"
+                                       placeholder="••••••••"
+                                       class="pin-input w-full py-2.5 pl-3 pr-10 text-sm bg-white" />
+                                <button type="button" onclick="togglePasswordVisibility('login-password', 'eye-icon')"
+                                        class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-500 hover:text-slate-800 cursor-pointer"
+                                        title="Tampilkan/Sembunyikan Sandi">
+                                    <i id="eye-icon" class="ph-bold ph-eye text-base"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-0.5">
+                            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer">
+                                <input type="checkbox" id="remember-me" checked class="rounded border-slate-300 text-[#46178f] focus:ring-[#46178f]">
+                                <span>Ingat sesi masuk</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn-join-dark w-full py-3 text-sm tracking-wide cursor-pointer flex items-center justify-center gap-2">
+                            <i class="ph-bold ph-sign-in text-base"></i>
+                            <span>Masuk ke Unimath SKANEL</span>
+                        </button>
+                    </form>
+
+                    <!-- Ajakan Pendaftaran Mandiri Siswa -->
+                    <div class="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs">
+                        <span class="text-slate-500 font-semibold">Siswa belum punya akun?</span>
+                        <button type="button" onclick="toggleAuthCard('register')"
+                                class="font-extrabold text-[#46178f] hover:underline cursor-pointer">
+                            + Daftar Akun Siswa
+                        </button>
+                    </div>
+                </div>
+
+                <!-- FORM PENDAFTARAN MANDIRI SISWA -->
+                <div id="register-form-box" class="hidden space-y-3">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#26890c]">Pendaftaran Siswa Baru</span>
+                        <button type="button" onclick="toggleAuthCard('login')"
+                                class="text-[11px] font-extrabold text-[#46178f] hover:underline cursor-pointer">
+                            ← Kembali Masuk
+                        </button>
+                    </div>
+
+                    <form onsubmit="handleStudentSelfRegister(event)" class="space-y-2.5">
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-600 mb-0.5">Nama Lengkap Siswa</label>
+                            <input type="text" id="reg-student-name" required placeholder="Contoh: Rina Maharani"
+                                   class="pin-input w-full py-2 px-3 text-xs sm:text-sm bg-white" />
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-600 mb-0.5">Kelas</label>
+                                <input type="text" id="reg-student-kelas" required placeholder="X IPA 1"
+                                       class="pin-input w-full py-2 px-3 text-xs sm:text-sm bg-white" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-600 mb-0.5">NISN / Email</label>
+                                <input type="text" id="reg-student-email" required placeholder="rina@skanel.sch.id"
+                                       class="pin-input w-full py-2 px-3 text-xs sm:text-sm bg-white" />
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-extrabold text-slate-600 mb-0.5">Buat Kata Sandi</label>
+                            <input type="password" id="reg-student-password" required minlength="4" placeholder="Minimal 4 karakter"
+                                   class="pin-input w-full py-2 px-3 text-xs sm:text-sm bg-white" />
+                        </div>
+                        <button type="submit"
+                                class="btn-tactile-color w-full py-2.5 rounded-md bg-[#26890c] text-white text-xs sm:text-sm font-extrabold cursor-pointer flex items-center justify-center gap-1.5"
+                                style="border-bottom-color: #195e07;">
+                            <i class="ph-bold ph-user-plus text-base"></i>
+                            <span>Daftar &amp; Buat Akun Siswa</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- TAMPILAN SETELAH BERHASIL LOG IN -->
+                <div id="logged-in-box" class="hidden space-y-4">
+                    <div class="text-center space-y-2">
+                        <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-[#26890c] flex items-center justify-center text-2xl">
+                            <i class="ph-fill ph-check-circle"></i>
+                        </div>
+                        <div>
+                            <span id="active-user-role" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-purple-100 text-[#46178f]">Siswa</span>
+                            <h3 id="active-user-name" class="text-base font-black text-[#191627] mt-1">Rizky Pratama</h3>
+                            <p id="active-user-email" class="text-xs text-slate-500">rizky@skanel.sch.id</p>
+                        </div>
+                    </div>
+
+                    <!-- PANEL KHUSUS ADMIN: TAMBAH & KELOLA AKUN SISWA -->
+                    <div id="admin-manage-box" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-left space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-black uppercase text-amber-900 flex items-center gap-1">
+                                <i class="ph-fill ph-shield-check text-sm text-amber-600"></i> Kelola Akun Siswa (Admin)
+                            </span>
+                            <span id="admin-student-count" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">0 Siswa</span>
+                        </div>
+
+                        <form onsubmit="handleAdminAddStudent(event)" class="space-y-2">
+                            <input type="text" id="admin-new-name" required placeholder="Nama Lengkap Siswa"
+                                   class="w-full px-2.5 py-1.5 rounded-md border border-amber-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-[#46178f]" />
+                            <div class="grid grid-cols-2 gap-1.5">
+                                <input type="text" id="admin-new-kelas" required placeholder="Kelas (X IPA 1)"
+                                       class="w-full px-2.5 py-1.5 rounded-md border border-amber-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-[#46178f]" />
+                                <input type="text" id="admin-new-email" required placeholder="Email / NISN"
+                                       class="w-full px-2.5 py-1.5 rounded-md border border-amber-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-[#46178f]" />
+                            </div>
+                            <input type="text" id="admin-new-pass" required placeholder="Password Akun Siswa"
+                                   class="w-full px-2.5 py-1.5 rounded-md border border-amber-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-[#46178f]" />
+                            <button type="submit"
+                                    class="btn-tactile-color w-full py-2 rounded-md bg-[#46178f] text-white text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1"
+                                    style="border-bottom-color: #280b54;">
+                                <i class="ph-bold ph-user-plus"></i>
+                                <span>+ Tambah Akun Siswa Baru</span>
+                            </button>
+                        </form>
+
+                        <!-- Daftar Akun Siswa Terdaftar -->
+                        <div class="space-y-1.5 max-h-40 overflow-y-auto pr-0.5" id="admin-student-list">
+                        </div>
+                    </div>
+
+                    <div class="pt-1 space-y-2">
+                        <button type="button" onclick="switchTab('belajar')"
+                                class="btn-tactile-color w-full py-2.5 rounded-md bg-[#26890c] text-white text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5"
+                                style="border-bottom-color: #195e07;">
+                            <i class="ph-bold ph-book-open-text"></i>
+                            <span>Buka Materi Matematika Kelas 10</span>
+                        </button>
+                        <button type="button" onclick="handleLogout()"
+                                class="w-full py-2 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer transition">
+                            Keluar Akun (Log Out)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pintasan Uji Coba Akun & Daftar Siswa -->
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-[11px] text-white/85">
+                <span class="font-semibold">Akses Cepat:</span>
+                <button type="button" onclick="fillDemoLogin('Siswa')"
+                        class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 font-extrabold transition cursor-pointer">
+                    Akun Siswa
+                </button>
+                <button type="button" onclick="fillDemoLogin('Guru')"
+                        class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 font-extrabold transition cursor-pointer">
+                    Akun Guru
+                </button>
+                <button type="button" onclick="fillDemoLogin('Admin')"
+                        class="px-2.5 py-1 rounded-full bg-amber-400/25 hover:bg-amber-400/35 text-amber-200 border border-amber-300/30 font-extrabold transition cursor-pointer">
+                    Akun Admin
+                </button>
+                <button type="button" onclick="toggleAuthCard('register')"
+                        class="px-2.5 py-1 rounded-full bg-emerald-400/25 hover:bg-emerald-400/35 text-emerald-200 border border-emerald-300/30 font-extrabold transition cursor-pointer">
+                    + Daftar Siswa
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. TAMPILAN TAB: JELAJAHI — MATRIKS ASESMEN TKA MATEMATIKA (PUSMENDIK KEMENDIKDASMEN) -->
+        <section id="panel-jelajahi" class="content-panel hidden w-full max-w-6xl mx-auto px-3 sm:px-6 my-4 sm:my-6">
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden text-[#191627]">
+                <!-- Header Banner Pusmendik TKA -->
+                <div class="bg-gradient-to-r from-[#26890c] via-[#1f7509] to-[#165905] px-5 sm:px-7 py-5 text-white">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold uppercase tracking-wider">
+                                    Pusmendik Kemendikdasmen • Kerangka Asesmen TKA
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-amber-400 text-[#191627] text-[11px] font-black">
+                                    Mata Pelajaran Wajib SMA/MA/SMK/MAK
+                                </span>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2">
+                                <i class="ph-fill ph-table text-amber-300"></i>
+                                <span>Matriks Asesmen TKA — Matematika</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-white/90 max-w-2xl">
+                                Tes Kemampuan Akademik mengukur pemahaman fakta, konsep, prinsip, dan prosedur matematika serta kemampuan menyelesaikan masalah (<em>problem solving</em>).
+                            </p>
+                        </div>
+
+                        <!-- Kolom Pencarian Matriks -->
+                        <div class="w-full lg:w-72 flex-shrink-0">
+                            <div class="relative">
+                                <i class="ph-bold ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" id="tka-search-input" oninput="filterTkaMatrix()"
+                                       placeholder="Cari elemen, sub-elemen, batasan..."
+                                       class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white text-[#191627] text-xs sm:text-sm font-bold placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-300 shadow" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigasi Sub-Tab TKA -->
+                    <div class="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-white/15">
+                        <button type="button" id="tka-subtab-matriks" onclick="switchTkaSubTab('matriks')"
+                                class="px-3.5 py-1.5 rounded-lg bg-white text-[#26890c] text-xs font-extrabold shadow cursor-pointer transition">
+                            1. Matriks Asesmen (5 Elemen)
+                        </button>
+                        <button type="button" id="tka-subtab-kompetensi" onclick="switchTkaSubTab('kompetensi')"
+                                class="px-3.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold cursor-pointer transition">
+                            2. Definisi, Muatan &amp; Level Kompetensi
+                        </button>
+                        <button type="button" id="tka-subtab-contoh" onclick="switchTkaSubTab('contoh')"
+                                class="px-3.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold cursor-pointer transition">
+                            3. Contoh Soal Resmi TKA
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BODY CONTENT TKA -->
+                <div class="p-5 sm:p-6">
+                    <!-- VIEW A: TABEL MATRIKS ASESMEN -->
+                    <div id="tka-panel-matriks" class="space-y-4">
+                        <!-- Filter Elemen -->
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-xs font-extrabold text-slate-500 mr-1">Filter Elemen:</span>
+                            <button type="button" onclick="setTkaElemenFilter('Semua', this)"
+                                    class="tka-filter-btn px-3 py-1 rounded-full bg-[#26890c] text-white text-xs font-extrabold cursor-pointer">
+                                Semua (5)
+                            </button>
+                            <button type="button" onclick="setTkaElemenFilter('Bilangan', this)"
+                                    class="tka-filter-btn px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">
+                                1. Bilangan
+                            </button>
+                            <button type="button" onclick="setTkaElemenFilter('Aljabar', this)"
+                                    class="tka-filter-btn px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">
+                                2. Aljabar
+                            </button>
+                            <button type="button" onclick="setTkaElemenFilter('Geometri dan Pengukuran', this)"
+                                    class="tka-filter-btn px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">
+                                3. Geometri &amp; Pengukuran
+                            </button>
+                            <button type="button" onclick="setTkaElemenFilter('Trigonometri', this)"
+                                    class="tka-filter-btn px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">
+                                4. Trigonometri
+                            </button>
+                            <button type="button" onclick="setTkaElemenFilter('Data dan Peluang', this)"
+                                    class="tka-filter-btn px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer">
+                                5. Data &amp; Peluang
+                            </button>
+                        </div>
+
+                        <!-- Tabel Responsif Matriks Asesmen -->
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+                            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-800 text-white text-xs uppercase tracking-wider">
+                                        <th class="py-3 px-3.5 w-12 text-center">No.</th>
+                                        <th class="py-3 px-4 w-44">Elemen / Materi</th>
+                                        <th class="py-3 px-4 w-52">Sub-elemen / Submateri</th>
+                                        <th class="py-3 px-4">Kompetensi &amp; Cakupan Sub-elemen</th>
+                                        <th class="py-3 px-4 w-64">Batasan / Catatan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tka-matrix-tbody" class="divide-y divide-slate-200 bg-white">
+                                    <!-- Diisi oleh JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
+                            <span>Sumber Kerangka: <strong>Pusat Asesmen Pendidikan (Pusmendik) Kemendikdasmen</strong></span>
+                            <button type="button" onclick="switchTab('belajar')" class="font-extrabold text-[#26890c] hover:underline cursor-pointer">
+                                Pelajari Modul Kelas 10 Terkait →
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- VIEW B: DEFINISI, MUATAN & LEVEL KOMPETENSI -->
+                    <div id="tka-panel-kompetensi" class="hidden space-y-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5">
+                                <span class="text-[11px] font-black uppercase text-[#26890c]">Definisi TKA Matematika</span>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                    TKA Matematika mengukur kemampuan murid dalam memahami fakta, konsep, prinsip, dan prosedur matematika, serta kemampuan mereka dalam menerapkan pengetahuan matematika untuk menyelesaikan masalah (<em>problem solving</em>).
+                                </p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-sky-50 border border-sky-200 space-y-1.5">
+                                <span class="text-[11px] font-black uppercase text-[#1368ce]">Muatan &amp; Konteks Pengukuran</span>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                    Merujuk pada elemen kurikulum <strong>Bilangan, Aljabar, Geometri &amp; Pengukuran, Trigonometri, serta Data &amp; Peluang</strong> dengan integrasi logika matematika dalam konteks matematis maupun keseharian (personal, keluarga, lokal, hingga global).
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                            <!-- Level 1 -->
+                            <div class="p-4 rounded-xl border-2 border-slate-200 bg-slate-50 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-2.5 py-1 rounded-lg bg-[#26890c] text-white text-xs font-black">Level 1</span>
+                                    <span class="text-[11px] font-bold text-slate-500">Knowing &amp; Understanding</span>
+                                </div>
+                                <h3 class="font-black text-base text-[#191627]">Pengetahuan dan Pemahaman</h3>
+                                <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+                                    <li><strong>Menghitung:</strong> Operasi hitung aritmatika (+, −, ×, ÷), aljabar, atau operasi lainnya.</li>
+                                    <li><strong>Memahami informasi:</strong> Membaca grafik fungsi, tabel, diagram, atau infografis.</li>
+                                    <li><strong>Mengelompokkan:</strong> Mengelompokkan objek berdasarkan fakta, konsep, dan prinsip.</li>
+                                    <li><strong>Mengidentifikasi:</strong> Mengenali objek menggunakan konsep, fakta, dan prinsip.</li>
+                                </ul>
+                            </div>
+
+                            <!-- Level 2 -->
+                            <div class="p-4 rounded-xl border-2 border-slate-200 bg-slate-50 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-2.5 py-1 rounded-lg bg-[#1368ce] text-white text-xs font-black">Level 2</span>
+                                    <span class="text-[11px] font-bold text-slate-500">Applying</span>
+                                </div>
+                                <h3 class="font-black text-base text-[#191627]">Aplikasi</h3>
+                                <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+                                    <li><strong>Memodelkan:</strong> Memodelkan permasalahan kontekstual ke dalam pernyataan matematika.</li>
+                                    <li><strong>Menerapkan:</strong> Menerapkan strategi dan operasi matematika untuk menyelesaikan masalah rutin.</li>
+                                    <li><strong>Menginterpretasikan:</strong> Memahami dan menjelaskan makna dari situasi, representasi, atau masalah matematika.</li>
+                                </ul>
+                            </div>
+
+                            <!-- Level 3 -->
+                            <div class="p-4 rounded-xl border-2 border-slate-200 bg-slate-50 space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="px-2.5 py-1 rounded-lg bg-[#e21b3c] text-white text-xs font-black">Level 3</span>
+                                    <span class="text-[11px] font-bold text-slate-500">Reasoning</span>
+                                </div>
+                                <h3 class="font-black text-base text-[#191627]">Penalaran</h3>
+                                <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
+                                    <li><strong>Menganalisis &amp; Memecahkan masalah:</strong> Mengaitkan berbagai konsep untuk situasi baru/non-rutin.</li>
+                                    <li><strong>Mengevaluasi &amp; Menyimpulkan:</strong> Menilai alternatif strategi dan menarik kesimpulan valid.</li>
+                                    <li><strong>Generalisasi &amp; Justifikasi:</strong> Menyusun hubungan umum dan memberikan argumen matematis logis.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW C: CONTOH SOAL RESMI TKA -->
+                    <div id="tka-panel-contoh" class="hidden space-y-4">
+                        <div class="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                                <div>
+                                    <span id="tka-soal-badge" class="text-[11px] font-black uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 text-[#26890c]">
+                                        Contoh Soal TKA #1 • Data dan Peluang
+                                    </span>
+                                    <h4 id="tka-soal-kompetensi" class="text-xs sm:text-sm font-bold text-slate-600 mt-1">
+                                        Kompetensi: Menyelesaikan permasalahan terkait peluang suatu kejadian majemuk
+                                    </h4>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="prevTkaSoal()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-extrabold hover:bg-slate-100 cursor-pointer">← Sebelumnya</button>
+                                    <button type="button" onclick="nextTkaSoal()" class="px-3 py-1.5 rounded-lg bg-[#26890c] text-white text-xs font-extrabold hover:brightness-110 cursor-pointer">Berikutnya →</button>
+                                </div>
+                            </div>
+
+                            <p id="tka-soal-text" class="text-xs sm:text-sm font-semibold text-[#191627] leading-relaxed whitespace-pre-line"></p>
+                            <div id="tka-soal-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                            <div id="tka-soal-feedback" class="hidden p-3.5 rounded-lg border text-xs sm:text-sm space-y-1">
+                                <div id="tka-soal-fb-title" class="font-black"></div>
+                                <p id="tka-soal-fb-desc" class="text-slate-700"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. TAMPILAN TAB: BELAJAR — MATEMATIKA KELAS 10 (KURIKULUM MERDEKA) -->
+        <section id="panel-belajar" class="content-panel hidden w-full max-w-6xl mx-auto px-3 sm:px-6 my-4 sm:my-6">
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden text-[#191627]">
+                <!-- Header Portal Belajar SMA/MA -->
+                <div class="bg-gradient-to-r from-[#46178f] via-[#5c20b8] to-[#311068] px-5 sm:px-7 py-5 text-white">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-0.5 rounded-full bg-[#ffa602] text-[#191627] text-[11px] font-black uppercase tracking-wider">
+                                    Kurikulum Merdeka • Kelas 10 SMA/MA
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">
+                                    Portal Belajar Matematika
+                                </span>
+                            </div>
+                            <h2 class="text-xl sm:text-2xl font-black tracking-tight flex items-center gap-2">
+                                <i class="ph-fill ph-function text-[#ffa602]"></i>
+                                <span>Materi Matematika Kelas 10</span>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-white/85 max-w-2xl">
+                                Pelajari 8 bab inti Matematika Fase E lengkap dengan ringkasan konsep, rumus penting, contoh soal pembahasan, serta latihan kuis interaktif.
+                            </p>
+                        </div>
+
+                        <!-- Pencarian Bab -->
+                        <div class="w-full md:w-64 flex-shrink-0">
+                            <div class="relative">
+                                <i class="ph-bold ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" id="math-search-input" oninput="filterMathChapters()"
+                                       placeholder="Cari bab atau topik..."
+                                       class="w-full pl-9 pr-3 py-2 rounded-xl bg-white text-[#191627] text-xs sm:text-sm font-bold placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#ffa602]" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigasi Sub-Tab Materi / Rumus / Kuis -->
+                    <div class="flex flex-wrap items-center gap-2 mt-4 pt-3 border-t border-white/15">
+                        <button type="button" id="subtab-materi" onclick="switchMathSubTab('materi')"
+                                class="px-3.5 py-1.5 rounded-lg bg-[#ffa602] text-[#191627] text-xs font-black shadow cursor-pointer transition">
+                            <i class="ph-bold ph-books mr-1"></i> Materi Pembelajaran (8 Bab)
+                        </button>
+                        <button type="button" id="subtab-rumus" onclick="switchMathSubTab('rumus')"
+                                class="px-3.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold cursor-pointer transition">
+                            <i class="ph-bold ph-sigma mr-1"></i> Rangkuman Rumus Cepat
+                        </button>
+                        <button type="button" id="subtab-kuis" onclick="switchMathSubTab('kuis')"
+                                class="px-3.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold cursor-pointer transition">
+                            <i class="ph-bold ph-exam mr-1"></i> Latihan Soal Interaktif
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BODY CONTENT -->
+                <div class="p-5 sm:p-6">
+                    <!-- VIEW 1: DAFTAR 8 BAB & DETAIL MATERI -->
+                    <div id="math-panel-materi">
+                        <div id="math-chapters-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        </div>
+
+                        <!-- Detail Bab Terpilih -->
+                        <div id="math-chapter-detail" class="hidden space-y-5">
+                            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                                <button type="button" onclick="closeMathChapterDetail()"
+                                        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer transition">
+                                    <i class="ph-bold ph-arrow-left"></i> Kembali ke Daftar 8 Bab
+                                </button>
+                                <div class="flex items-center gap-2">
+                                    <span id="detail-bab-badge" class="px-2.5 py-1 rounded-full bg-purple-100 text-[#46178f] text-xs font-black">Bab 1</span>
+                                    <button type="button" id="detail-start-quiz-btn"
+                                            class="btn-tactile-color px-3.5 py-1.5 rounded-lg bg-[#26890c] text-white text-xs font-extrabold cursor-pointer"
+                                            style="border-bottom-color: #195e07;">
+                                        <i class="ph-bold ph-play mr-1"></i> Kuis Bab Ini
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                                <div class="lg:col-span-7 space-y-4">
+                                    <div>
+                                        <h3 id="detail-bab-title" class="text-xl sm:text-2xl font-black text-[#191627]"></h3>
+                                        <p id="detail-bab-desc" class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed"></p>
+                                    </div>
+                                    <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1.5">
+                                        <div class="text-xs font-black text-amber-800 uppercase flex items-center gap-1.5">
+                                            <i class="ph-fill ph-target"></i> Tujuan Pembelajaran
+                                        </div>
+                                        <ul id="detail-bab-goals" class="text-xs sm:text-sm text-amber-950 space-y-1 list-disc pl-4"></ul>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <h4 class="text-sm font-black text-[#46178f] uppercase tracking-wide">Ringkasan Materi &amp; Konsep Inti</h4>
+                                        <div id="detail-bab-sections" class="space-y-2.5"></div>
+                                    </div>
+                                </div>
+
+                                <div class="lg:col-span-5 space-y-4">
+                                    <div class="p-4 rounded-xl bg-[#46178f] text-white space-y-2.5 shadow-md">
+                                        <div class="text-xs font-black uppercase tracking-wider text-[#ffa602] flex items-center gap-1.5">
+                                            <i class="ph-fill ph-calculator"></i> Kotak Rumus Penting
+                                        </div>
+                                        <div id="detail-bab-formulas" class="space-y-2 text-xs sm:text-sm font-mono"></div>
+                                    </div>
+                                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                                        <div class="text-xs font-black uppercase text-[#1368ce] flex items-center gap-1.5">
+                                            <i class="ph-fill ph-lightbulb"></i> Contoh Soal &amp; Pembahasan
+                                        </div>
+                                        <p id="detail-bab-example-q" class="text-xs sm:text-sm font-bold text-[#191627]"></p>
+                                        <div id="detail-bab-example-a" class="p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 leading-relaxed whitespace-pre-line"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VIEW 2: RANGKUMAN RUMUS CEPAT -->
+                    <div id="math-panel-rumus" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                    </div>
+
+                    <!-- VIEW 3: KUIS LATIHAN INTERAKTIF -->
+                    <div id="math-panel-kuis" class="hidden space-y-4">
+                        <div class="bg-slate-50 p-4 sm:p-5 rounded-xl border border-slate-200 space-y-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                                <div>
+                                    <span id="math-quiz-progress" class="text-xs font-extrabold text-slate-500">Soal 1 dari 8</span>
+                                    <h4 id="math-quiz-topic" class="text-sm sm:text-base font-black text-[#46178f]">Bab 1: Eksponen &amp; Logaritma</h4>
+                                </div>
+                                <span id="math-quiz-score" class="text-xs font-black px-3 py-1 rounded-full bg-purple-100 text-[#46178f]">
+                                    Skor: 0
+                                </span>
+                            </div>
+
+                            <div id="math-quiz-arena" class="space-y-3">
+                                <p id="math-quiz-question" class="text-sm sm:text-base font-extrabold text-[#191627]"></p>
+                                <div id="math-quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                                <div id="math-quiz-feedback" class="hidden p-3.5 rounded-lg border text-xs sm:text-sm space-y-1.5">
+                                    <div id="math-quiz-fb-title" class="font-black"></div>
+                                    <p id="math-quiz-fb-desc" class="text-slate-700"></p>
+                                    <button type="button" onclick="nextMathQuiz()"
+                                            class="btn-tactile-color mt-1 px-4 py-2 rounded-lg bg-[#46178f] text-white text-xs font-extrabold cursor-pointer"
+                                            style="border-bottom-color: #280b54;">
+                                        Soal Berikutnya →
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="math-quiz-result" class="hidden text-center py-6 space-y-3">
+                                <div class="w-14 h-14 mx-auto rounded-2xl bg-[#ffa602] text-[#191627] flex items-center justify-center text-3xl shadow">
+                                    <i class="ph-fill ph-trophy"></i>
+                                </div>
+                                <h4 id="math-quiz-final-score" class="text-2xl font-black text-[#191627]">Skor Akhir: 100</h4>
+                                <p id="math-quiz-final-msg" class="text-xs sm:text-sm text-slate-600"></p>
+                                <button type="button" onclick="startMathQuiz()"
+                                        class="btn-tactile-color px-4 py-2 rounded-lg bg-[#46178f] text-white text-xs font-extrabold cursor-pointer"
+                                        style="border-bottom-color: #280b54;">
+                                    Ulangi Kuis
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. TAMPILAN TAB: TUGAS PEMBELAJARAN (PDF ROLE-BASED) -->
+        <section id="panel-presentasi" class="content-panel hidden w-full max-w-5xl mx-auto px-3 sm:px-6 my-4 sm:my-6">
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden text-[#333333]">
+                <div class="bg-[#1368ce] px-6 py-5 text-white flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="tugas-role-badge" class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-white/20">Mode Siswa (Lihat &amp; Unduh Tugas)</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-black mt-1.5 flex items-center gap-2">
+                            <i class="ph-bold ph-file-pdf"></i> Daftar Tugas PDF Unimath SKANEL
+                        </h2>
+                        <p id="tugas-subtitle" class="text-xs text-white/90 mt-0.5">
+                            Menampilkan daftar file tugas PDF yang telah diunggah oleh Guru atau Admin.
+                        </p>
+                    </div>
+                    <div class="bg-white/15 px-3.5 py-2 rounded-xl text-center">
+                        <div class="text-[10px] uppercase font-bold opacity-85">Total File PDF</div>
+                        <div id="tugas-total-count" class="text-lg font-black tracking-wider">2 Tugas</div>
+                    </div>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- PANEL UPLOAD PDF (KHUSUS AKUN GURU & ADMIN) -->
+                    <div id="tugas-teacher-upload-box" class="hidden p-4 sm:p-5 rounded-xl bg-sky-50 border-2 border-sky-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-black text-[#1368ce] flex items-center gap-1.5">
+                                <i class="ph-fill ph-upload-simple text-base"></i> Upload Tugas Baru (Format PDF)
+                            </h3>
+                            <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-200 text-sky-900">Akses Guru / Admin</span>
+                        </div>
+
+                        <form onsubmit="handleUploadPdfTask(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Judul Tugas</label>
+                                <input type="text" id="pdf-task-title" required placeholder="Contoh: LKPD 3 - Trigonometri Dasar"
+                                       class="w-full p-2.5 rounded-lg border border-sky-300 bg-white text-xs font-bold outline-none focus:border-[#1368ce]" />
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Batas Pengumpulan</label>
+                                <input type="text" id="pdf-task-deadline" required placeholder="Contoh: Jumat, 20 Des 2026"
+                                       class="w-full p-2.5 rounded-lg border border-sky-300 bg-white text-xs font-bold outline-none focus:border-[#1368ce]" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Deskripsi / Instruksi Singkat</label>
+                                <input type="text" id="pdf-task-desc" required placeholder="Kerjakan seluruh soal pada lembar PDF dan kumpulkan melalui menu Kumpul."
+                                       class="w-full p-2.5 rounded-lg border border-sky-300 bg-white text-xs font-bold outline-none focus:border-[#1368ce]" />
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Pilih File Tugas (.PDF)</label>
+                                <input type="file" id="pdf-task-file" accept=".pdf,application/pdf" required
+                                       class="w-full p-2 rounded-lg border border-dashed border-sky-400 bg-white text-xs font-bold text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-extrabold file:bg-[#1368ce] file:text-white hover:file:bg-[#0f54a8] cursor-pointer" />
+                            </div>
+                            <div class="sm:col-span-2 flex justify-end">
+                                <button type="submit"
+                                        class="btn-tactile-color px-4 py-2 rounded-lg bg-[#1368ce] text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5"
+                                        style="border-bottom-color: #0b4182;">
+                                    <i class="ph-bold ph-file-arrow-up"></i>
+                                    <span>Upload File PDF ke Akun Siswa</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- DAFTAR TUGAS PDF -->
+                    <div id="tugas-pdf-list" class="space-y-3">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. TAMPILAN TAB: KUMPUL TUGAS (UPLOAD JAWABAN SISWA) -->
+        <section id="panel-buat" class="content-panel hidden w-full max-w-4xl mx-auto px-3 sm:px-6 my-4 sm:my-6">
+            <div class="bg-white rounded-2xl shadow-2xl overflow-hidden text-[#333333]">
+                <div class="bg-[#e21b3c] px-6 py-5 text-white flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="kumpul-role-badge" class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-white/20">Akses Siswa (Upload Jawaban Tugas)</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-black mt-1.5 flex items-center gap-2">
+                            <i class="ph-bold ph-upload-simple"></i> Kumpul Tugas Unimath SKANEL
+                        </h2>
+                        <p class="text-xs text-white/90 mt-0.5">
+                            Upload berkas penyelesaian dari tugas yang telah diberikan Guru atau Admin pada Menu 3 (Tugas).
+                        </p>
+                    </div>
+                    <button type="button" onclick="switchTab('presentasi')"
+                            class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
+                        <i class="ph-bold ph-clipboard-text"></i> Lihat Daftar Soal Tugas
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- Banner Khusus Guru/Admin -->
+                    <div id="kumpul-teacher-banner" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 font-semibold flex items-center gap-2.5">
+                        <i class="ph-fill ph-chalkboard-teacher text-xl text-amber-600"></i>
+                        <span>Anda masuk sebagai Guru/Admin. Formulir upload siswa disembunyikan dan halaman ini menampilkan rekap file tugas yang dikumpulkan siswa.</span>
+                    </div>
+
+                    <!-- Form Upload Tugas Siswa -->
+                    <div id="kumpul-student-form-box">
+                        <form onsubmit="handleStudentUploadSubmission(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1">Pilih Tugas dari Guru / Admin (Menu Tugas)</label>
+                                <select id="kumpul-task-select" onchange="updateSelectedTaskInfo()" required
+                                        class="w-full p-2.5 rounded-lg border-2 border-slate-200 text-xs sm:text-sm font-extrabold text-[#191627] outline-none focus:border-[#e21b3c] bg-slate-50">
+                                </select>
+                                <!-- Detail Tugas Terpilih -->
+                                <div id="kumpul-selected-task-info" class="mt-2 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs space-y-0.5">
+                                    <div id="kumpul-task-meta-title" class="font-black text-[#e21b3c]"></div>
+                                    <div id="kumpul-task-meta-desc" class="text-slate-700"></div>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Nama Lengkap Siswa</label>
+                                    <input type="text" id="kumpul-student-name" required placeholder="Contoh: Rizky Pratama"
+                                           class="w-full p-2.5 rounded-lg border-2 border-slate-200 text-xs font-bold outline-none focus:border-[#e21b3c]" />
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Kelas</label>
+                                    <input type="text" id="kumpul-student-kelas" required placeholder="Contoh: X IPA 1"
+                                           class="w-full p-2.5 rounded-lg border-2 border-slate-200 text-xs font-bold outline-none focus:border-[#e21b3c]" />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1">Upload File Jawaban Tugas (PDF / Foto / Dokumen)</label>
+                                <input type="file" id="kumpul-answer-file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required
+                                       class="w-full p-2.5 rounded-lg border-2 border-dashed border-[#e21b3c]/50 bg-rose-50/40 text-xs font-bold text-slate-700 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-extrabold file:bg-[#e21b3c] file:text-white hover:file:bg-[#b81430] cursor-pointer" />
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-extrabold text-slate-700 mb-1">Catatan Tambahan untuk Guru</label>
+                                <textarea id="kumpul-student-note" rows="2" placeholder="Tuliskan keterangan pengerjaan tugas (opsional)..."
+                                          class="w-full p-3 rounded-lg border-2 border-slate-200 focus:border-[#e21b3c] outline-none text-xs sm:text-sm font-semibold"></textarea>
+                            </div>
+
+                            <div class="flex items-center justify-end pt-1">
+                                <button type="submit" class="btn-tactile-color px-5 py-2.5 rounded-lg bg-[#e21b3c] text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5"
+                                        style="border-bottom-color: #9e1028;">
+                                    <i class="ph-bold ph-upload-simple"></i>
+                                    <span>Upload &amp; Kumpulkan Tugas</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Riwayat Tugas yang Telah Dikumpulkan -->
+                    <div class="pt-4 border-t border-slate-200 space-y-3">
+                        <h3 id="kumpul-history-title" class="text-sm font-black text-[#191627] flex items-center gap-1.5">
+                            <i class="ph-fill ph-folder-check text-[#26890c] text-base"></i>
+                            <span>Riwayat Tugas yang Sudah Diupload</span>
+                        </h3>
+                        <div id="kumpul-submissions-list" class="space-y-2.5">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===============================================================
+         FOOTER MINIMALIS
+         =============================================================== -->
+    <footer class="relative z-10 text-center py-5 px-4 text-white/90 text-[11px] sm:text-xs space-y-1">
+        <div>
+            Belum punya akun siswa?
+            <button type="button" onclick="switchTab('bergabung'); toggleAuthCard('register');" class="font-extrabold underline hover:text-white cursor-pointer">
+                Daftar Mandiri di Unimath SKANEL
+            </button>
+        </div>
+        <div class="text-white/75 space-x-1.5">
+            <a href="#ketentuan" onclick="event.preventDefault(); showToast('Menampilkan Ketentuan Layanan Unimath SKANEL.')" class="hover:underline">Ketentuan</a>
+            <span>|</span>
+            <a href="#privasi" onclick="event.preventDefault(); showToast('Menampilkan Kebijakan Privasi & Perlindungan Data Siswa.')" class="hover:underline">Privasi</a>
+            <span>|</span>
+            <a href="#bantuan" onclick="event.preventDefault(); showToast('Pusat Bantuan Akademik Unimath SKANEL siap membantu.')" class="hover:underline">Pusat Bantuan</a>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Custom (Pengganti alert) -->
+    <div id="toast-box" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#191627] text-white text-xs sm:text-sm font-bold shadow-2xl border border-white/15 flex items-center gap-2 opacity-0 translate-y-6 pointer-events-none transition-all duration-300">
+        <i class="ph-fill ph-info text-[#ffa602] text-base"></i>
+        <span id="toast-msg">Notifikasi</span>
+    </div>
+
+    <script>
+        /* =========================================================
+           1. EFEK SUARA KETIKAN MEKANIKAL (WEB AUDIO API)
+           ========================================================= */
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playHoverTick() {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.035);
+                gain.gain.setValueAtTime(0.035, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.035);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.04);
+            } catch (e) {}
+        }
+
+        function playKeycapClick() {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(320, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.065);
+                gain.gain.setValueAtTime(0.11, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.065);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.07);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (soundEnabled) {
+                icon.className = 'ph-fill ph-speaker-high text-emerald-300';
+                playKeycapClick();
+                showToast('Efek suara tombol mekanikal diaktifkan.');
+            } else {
+                icon.className = 'ph-fill ph-speaker-slash text-rose-300';
+                showToast('Efek suara dinonaktifkan.');
+            }
+        }
+
+        /* =========================================================
+           2. MODE ANIMASI MENU KEYCAP + SPIN & NAVIGASI TAB
+           ========================================================= */
+        const animModes = [
+            { cls: 'anim-both', label: 'Spin + Keycap' },
+            { cls: 'anim-pop', label: 'Keycap Pop' },
+            { cls: 'anim-spin', label: '360° Spin' }
+        ];
+        let currentAnimIndex = 0;
+
+        function cycleAnimMode() {
+            currentAnimIndex = (currentAnimIndex + 1) % animModes.length;
+            const mode = animModes[currentAnimIndex];
+            document.body.classList.remove('anim-both', 'anim-pop', 'anim-spin');
+            document.body.classList.add(mode.cls);
+            document.getElementById('anim-mode-label').textContent = mode.label;
+            playKeycapClick();
+            showToast(`Mode animasi menu diubah ke: ${mode.label}`);
+        }
+
+        function handleMenuClick(btnEl, tabName) {
+            playKeycapClick();
+            btnEl.classList.add('key-pressed');
+            const tile = btnEl.querySelector('.key-icon-tile');
+            if (tile) {
+                tile.classList.remove('spin-burst');
+                void tile.offsetWidth;
+                tile.classList.add('spin-burst');
+            }
+            setTimeout(() => btnEl.classList.remove('key-pressed'), 160);
+            switchTab(tabName);
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.keycap-btn').forEach(btn => btn.classList.remove('active-tab'));
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            if (activeBtn) activeBtn.classList.add('active-tab');
+
+            document.querySelectorAll('.content-panel').forEach(panel => {
+                panel.classList.add('hidden');
+                panel.classList.remove('panel-animate');
+            });
+
+            const targetPanel = document.getElementById(`panel-${tabName}`);
+            if (targetPanel) {
+                targetPanel.classList.remove('hidden');
+                void targetPanel.offsetWidth;
+                targetPanel.classList.add('panel-animate');
+            }
+
+            if (tabName === 'presentasi' || tabName === 'buat') {
+                renderPdfTasksUI();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+            const keyMap = {
+                '1': 'jelajahi',
+                '2': 'belajar',
+                '3': 'presentasi',
+                '4': 'buat',
+                '5': 'bergabung'
+            };
+            if (keyMap[e.key]) {
+                const btn = document.getElementById(`tab-${keyMap[e.key]}`);
+                if (btn) handleMenuClick(btn, keyMap[e.key]);
+            }
+        });
+
+        /* =========================================================
+           3. SISTEM LAYANAN LOG IN, ADMIN & PENDAFTARAN SISWA
+           ========================================================= */
+        let selectedRole = 'Siswa';
+        let activeLoggedUser = null;
+
+        const ADMIN_ACCOUNT = {
+            email: 'admin@skanel.sch.id',
+            username: 'admin',
+            password: 'adminskanel2026',
+            name: 'Administrator Unimath SKANEL',
+            role: 'Admin'
+        };
+
+        const DEFAULT_STUDENTS = [
+            { name: 'Rizky Pratama', kelas: 'X IPA 1', email: 'siswa@skanel.sch.id', password: '123' },
+            { name: 'Siti Aisyah', kelas: 'X IPA 2', email: 'aisyah@skanel.sch.id', password: '123' }
+        ];
+
+        function getStoredStudents() {
+            try {
+                const raw = localStorage.getItem('unimath_skanel_students');
+                if (!raw) {
+                    localStorage.setItem('unimath_skanel_students', JSON.stringify(DEFAULT_STUDENTS));
+                    return [...DEFAULT_STUDENTS];
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return [...DEFAULT_STUDENTS];
+            }
+        }
+
+        function saveStoredStudents(list) {
+            try {
+                localStorage.setItem('unimath_skanel_students', JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function selectLoginRole(role) {
+            selectedRole = role;
+            const badge = document.getElementById('login-role-badge');
+            const inputUser = document.getElementById('login-username');
+
+            ['Siswa', 'Guru', 'Admin'].forEach(r => {
+                const btn = document.getElementById(`role-btn-${r.toLowerCase()}`);
+                if (!btn) return;
+                if (r === role) {
+                    btn.className = 'py-1.5 rounded-md bg-white text-[#46178f] shadow-sm transition cursor-pointer';
+                } else {
+                    btn.className = 'py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                }
+            });
+
+            if (role === 'Siswa') {
+                badge.textContent = 'Akun Siswa';
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-[#46178f]';
+                inputUser.placeholder = 'Contoh: siswa@skanel.sch.id';
+            } else if (role === 'Guru') {
+                badge.textContent = 'Akun Guru';
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                inputUser.placeholder = 'Contoh: guru.matematika@skanel.sch.id';
+            } else {
+                badge.textContent = 'Akun Admin';
+                badge.className = 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800';
+                inputUser.placeholder = 'admin@skanel.sch.id';
+            }
+            playHoverTick();
+        }
+
+        function toggleAuthCard(mode) {
+            const loginBox = document.getElementById('login-form-box');
+            const regBox = document.getElementById('register-form-box');
+            const loggedBox = document.getElementById('logged-in-box');
+            if (mode === 'register') {
+                loginBox.classList.add('hidden');
+                loggedBox.classList.add('hidden');
+                regBox.classList.remove('hidden');
+            } else {
+                regBox.classList.add('hidden');
+                loggedBox.classList.add('hidden');
+                loginBox.classList.remove('hidden');
+            }
+            playHoverTick();
+        }
+
+        function togglePasswordVisibility(inputId = 'login-password', iconId = 'eye-icon') {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (!input || !icon) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'ph-bold ph-eye-slash text-base';
+            } else {
+                input.type = 'password';
+                icon.className = 'ph-bold ph-eye text-base';
+            }
+        }
+
+        function fillDemoLogin(role) {
+            toggleAuthCard('login');
+            selectLoginRole(role);
+            if (role === 'Admin') {
+                document.getElementById('login-username').value = ADMIN_ACCOUNT.email;
+                document.getElementById('login-password').value = ADMIN_ACCOUNT.password;
+                showToast('Kredensial Admin diisi otomatis. Klik Masuk ke Unimath SKANEL!');
+            } else if (role === 'Guru') {
+                document.getElementById('login-username').value = 'budi.santoso@skanel.sch.id';
+                document.getElementById('login-password').value = 'guru123';
+                showToast('Data demo Guru diisi otomatis. Klik Masuk ke Unimath SKANEL!');
+            } else {
+                const students = getStoredStudents();
+                const first = students[0] || DEFAULT_STUDENTS[0];
+                document.getElementById('login-username').value = first.email;
+                document.getElementById('login-password').value = first.password;
+                showToast(`Data akun Siswa (${first.name}) diisi otomatis.`);
+            }
+        }
+
+        function setLoggedInState(userObj) {
+            activeLoggedUser = userObj;
+            document.getElementById('login-form-box').classList.add('hidden');
+            document.getElementById('register-form-box').classList.add('hidden');
+            document.getElementById('logged-in-box').classList.remove('hidden');
+
+            document.getElementById('active-user-role').textContent = userObj.role;
+            document.getElementById('active-user-name').textContent = userObj.name;
+            document.getElementById('active-user-email').textContent = userObj.email;
+
+            const adminBox = document.getElementById('admin-manage-box');
+            if (userObj.role === 'Admin') {
+                adminBox.classList.remove('hidden');
+                renderAdminStudentList();
+            } else {
+                adminBox.classList.add('hidden');
+            }
+            renderPdfTasksUI();
+        }
+
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+            const rawUser = document.getElementById('login-username').value.trim();
+            const rawPass = document.getElementById('login-password').value.trim();
+
+            if (!rawUser || !rawPass) {
+                showToast('Silakan masukkan email/NISN dan kata sandi Anda.');
+                return;
+            }
+
+            if (selectedRole === 'Admin') {
+                if ((rawUser.toLowerCase() === ADMIN_ACCOUNT.email || rawUser.toLowerCase() === ADMIN_ACCOUNT.username) && rawPass === ADMIN_ACCOUNT.password) {
+                    playKeycapClick();
+                    setLoggedInState({
+                        role: 'Admin',
+                        name: ADMIN_ACCOUNT.name,
+                        email: ADMIN_ACCOUNT.email
+                    });
+                    showToast('Selamat datang Admin! Panel kelola akun siswa siap digunakan.');
+                } else {
+                    showToast('Email atau password Admin salah! Gunakan admin@skanel.sch.id / adminskanel2026');
+                }
+                return;
+            }
+
+            if (selectedRole === 'Siswa') {
+                const students = getStoredStudents();
+                const matched = students.find(s => s.email.toLowerCase() === rawUser.toLowerCase());
+                if (matched) {
+                    if (matched.password !== rawPass) {
+                        showToast('Kata sandi siswa tidak sesuai. Silakan periksa kembali.');
+                        return;
+                    }
+                    playKeycapClick();
+                    setLoggedInState({
+                        role: 'Siswa',
+                        name: `${matched.name} (${matched.kelas})`,
+                        email: matched.email
+                    });
+                    showToast(`Selamat datang kembali, ${matched.name}!`);
+                    return;
+                }
+            }
+
+            playKeycapClick();
+            const displayName = rawUser.includes('@')
+                ? rawUser.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
+                : rawUser;
+
+            setLoggedInState({
+                role: selectedRole,
+                name: displayName,
+                email: rawUser
+            });
+            showToast(`Berhasil masuk sebagai ${selectedRole} (${displayName})!`);
+        }
+
+        function handleStudentSelfRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-student-name').value.trim();
+            const kelas = document.getElementById('reg-student-kelas').value.trim();
+            const email = document.getElementById('reg-student-email').value.trim();
+            const password = document.getElementById('reg-student-password').value.trim();
+
+            const students = getStoredStudents();
+            if (students.some(s => s.email.toLowerCase() === email.toLowerCase())) {
+                showToast('Email / NISN tersebut sudah terdaftar! Silakan langsung masuk.');
+                return;
+            }
+
+            students.push({ name, kelas, email, password });
+            saveStoredStudents(students);
+
+            e.target.reset();
+            playKeycapClick();
+            setLoggedInState({
+                role: 'Siswa',
+                name: `${name} (${kelas})`,
+                email
+            });
+            showToast(`Pendaftaran berhasil! Akun siswa ${name} otomatis masuk.`);
+        }
+
+        function handleAdminAddStudent(e) {
+            e.preventDefault();
+            const name = document.getElementById('admin-new-name').value.trim();
+            const kelas = document.getElementById('admin-new-kelas').value.trim();
+            const email = document.getElementById('admin-new-email').value.trim();
+            const password = document.getElementById('admin-new-pass').value.trim();
+
+            const students = getStoredStudents();
+            if (students.some(s => s.email.toLowerCase() === email.toLowerCase())) {
+                showToast('Email / NISN siswa sudah terdaftar di sistem.');
+                return;
+            }
+
+            students.push({ name, kelas, email, password });
+            saveStoredStudents(students);
+            e.target.reset();
+            renderAdminStudentList();
+            playKeycapClick();
+            showToast(`Akun siswa "${name}" (${kelas}) berhasil ditambahkan!`);
+        }
+
+        function deleteStudentByAdmin(index) {
+            const students = getStoredStudents();
+            const removed = students.splice(index, 1);
+            saveStoredStudents(students);
+            renderAdminStudentList();
+            if (removed[0]) {
+                showToast(`Akun siswa "${removed[0].name}" dihapus.`);
+            }
+        }
+
+        function renderAdminStudentList() {
+            const students = getStoredStudents();
+            const countEl = document.getElementById('admin-student-count');
+            const listEl = document.getElementById('admin-student-list');
+            if (!countEl || !listEl) return;
+
+            countEl.textContent = `${students.length} Siswa`;
+            listEl.innerHTML = students.map((s, idx) => `
+                <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white border border-amber-200 text-[11px]">
+                    <div class="min-w-0">
+                        <div class="font-extrabold text-slate-800 truncate">${s.name} <span class="text-[#46178f]">(${s.kelas})</span></div>
+                        <div class="text-[10px] text-slate-500 truncate">${s.email} • Sandi: <strong>${s.password}</strong></div>
+                    </div>
+                    <button type="button" onclick="deleteStudentByAdmin(${idx})"
+                            class="p-1.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer flex-shrink-0"
+                            title="Hapus akun siswa">
+                        <i class="ph-bold ph-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function handleLogout() {
+            activeLoggedUser = null;
+            document.getElementById('logged-in-box').classList.add('hidden');
+            document.getElementById('admin-manage-box').classList.add('hidden');
+            document.getElementById('login-form-box').classList.remove('hidden');
+            renderPdfTasksUI();
+            showToast('Anda telah keluar dari sesi Unimath SKANEL.');
+        }
+
+        /* =========================================================
+           4. DATA & LOGIKA MENU 1: MATRIKS ASESMEN TKA PUSMENDIK
+           ========================================================= */
+        const TKA_MATRIX_DATA = [
+            {
+                no: '1.',
+                elemen: 'Bilangan',
+                subElemen: 'Bilangan Real',
+                kompetensi: [
+                    'Jenis dan sifat bilangan;',
+                    'Operasi bilangan (penjumlahan, pengurangan, perkalian, pembagian, dan gabungannya), beserta sifat-sifatnya antara lain komutatif, asosiatif, dan distributif.'
+                ],
+                batasan: 'Bilangan meliputi bilangan real, termasuk bilangan asli berpangkat bilangan bulat atau berpangkat bilangan pecahan.'
+            },
+            {
+                no: '2.',
+                elemen: 'Aljabar',
+                subElemen: 'Persamaan dan Pertidaksamaan Linear',
+                kompetensi: [
+                    'Sistem persamaan linear multivariabel;',
+                    'Sistem pertidaksamaan linear multivariabel;',
+                    'Program linear.'
+                ],
+                batasan: 'Maksimum banyaknya variabel yang digunakan adalah tiga.'
+            },
+            {
+                no: '',
+                elemen: 'Aljabar',
+                subElemen: 'Fungsi',
+                kompetensi: [
+                    'Domain, kodomain, daerah hasil (range), dan representasi fungsi linear, kuadrat, dan rasional dalam berbagai bentuk;',
+                    'Invers fungsi dan representasinya;',
+                    'Fungsi komposisi dan representasinya.'
+                ],
+                batasan: 'Identifikasi fungsi meliputi secara analitis dan grafis.'
+            },
+            {
+                no: '',
+                elemen: 'Aljabar',
+                subElemen: 'Barisan dan Deret',
+                kompetensi: [
+                    'Barisan dan deret aritmetika;',
+                    'Barisan dan deret geometri.'
+                ],
+                batasan: 'Penerapan barisan dan deret termasuk dalam masalah pertumbuhan, peluruhan, bunga tunggal, dan bunga majemuk.'
+            },
+            {
+                no: '3.',
+                elemen: 'Geometri dan Pengukuran',
+                subElemen: 'Objek Geometri',
+                kompetensi: [
+                    'Hubungan dua sudut, dua garis, dan dua bidang;',
+                    'Hubungan objek geometri pada bangun datar dan bangun ruang;',
+                    'Kesebangunan atau kekongruenan bangun datar;',
+                    'Teorema Pythagoras.'
+                ],
+                batasan: 'Bangun datar meliputi segitiga, segi empat, lingkaran, dan gabungannya. Bangun ruang meliputi bangun ruang beraturan sisi datar & lengkung. Jarak dua objek meliputi titik, garis, dan bidang.'
+            },
+            {
+                no: '',
+                elemen: 'Geometri dan Pengukuran',
+                subElemen: 'Transformasi Geometri',
+                kompetensi: [
+                    'Transformasi geometri (translasi, refleksi, rotasi, dan dilatasi, serta komposisinya) dari titik.'
+                ],
+                batasan: 'Komposisi transformasi geometri diterapkan pada titik pada bidang koordinat.'
+            },
+            {
+                no: '',
+                elemen: 'Geometri dan Pengukuran',
+                subElemen: 'Pengukuran',
+                kompetensi: [
+                    'Keliling dan luas bangun datar;',
+                    'Volume dan luas permukaan bangun ruang;',
+                    'Jarak dua objek geometri.'
+                ],
+                batasan: 'Mencakup jarak dua titik, jarak dua garis, jarak dua bidang, jarak titik dan garis, serta jarak titik dan bidang.'
+            },
+            {
+                no: '4.',
+                elemen: 'Trigonometri',
+                subElemen: 'Perbandingan Trigonometri',
+                kompetensi: [
+                    'Perbandingan trigonometri (sinus, kosinus, tangen, kotangen, sekan, kosekan).'
+                ],
+                batasan: 'Penerapan perbandingan trigonometri pada segitiga siku-siku dan pemodelan kontekstual.'
+            },
+            {
+                no: '5.',
+                elemen: 'Data dan Peluang',
+                subElemen: 'Data',
+                kompetensi: [
+                    'Penyajian data dalam bentuk diagram batang, diagram garis, diagram lingkaran, grafik, tabel, dan bentuk visual;',
+                    'Ukuran pemusatan dan penyebaran data tunggal dan data kelompok;',
+                    'Aturan pencacahan (aturan penjumlahan, aturan perkalian, permutasi, dan kombinasi);',
+                    'Peluang suatu kejadian tunggal dan kejadian majemuk.'
+                ],
+                batasan: 'Mencakup interpretasi visual data serta penyelesaian masalah peluang kejadian tunggal maupun majemuk.'
+            }
+        ];
+
+        const TKA_SAMPLE_QUESTIONS = [
+            {
+                badge: 'Contoh Soal TKA #1 • Data dan Peluang',
+                kompetensi: 'Kompetensi: Menyelesaikan permasalahan terkait peluang suatu kejadian majemuk',
+                text: 'Sebuah hotel memiliki 30 kamar yang tersedia di lantai 5:\n• 18 kamar memiliki pemandangan ke arah laut.\n• 10 kamar memiliki fasilitas tempat tidur Twin Bed.\n• 6 kamar di antaranya adalah kamar dengan pemandangan laut yang juga memiliki tempat tidur Twin Bed.\n\nJika resepsionis memilih satu kamar secara acak untuk tamu yang baru datang, berapakah peluang tamu mendapatkan kamar dengan pemandangan laut atau tempat tidur Twin Bed?',
+                options: ['11/15', '14/15', '22/30 (atau 11/15)', '28/30'],
+                answer: 2,
+                explanation: 'Gunakan aturan penjumlahan peluang kejadian tidak saling lepas: n(L ∪ T) = 18 + 10 - 6 = 22 kamar. Sehingga P(L ∪ T) = 22/30 = 11/15.'
+            },
+            {
+                badge: 'Contoh Soal TKA #2 • Aljabar (SPLTV/SPLDV)',
+                kompetensi: 'Kompetensi: Menyelesaikan permasalahan terkait sistem persamaan linear multivariabel',
+                text: 'Harga 3 buah buku dan 2 buah penggaris adalah Rp18.000,00. Jika harga sebuah buku Rp1.000,00 lebih mahal dari sebuah penggaris, maka harga 2 buah buku dan 5 buah penggaris adalah ....',
+                options: ['Rp19.000,00', 'Rp23.000,00', 'Rp25.000,00', 'Rp27.000,00'],
+                answer: 1,
+                explanation: 'Misalkan penggaris = p, buku = p + 1.000. Maka 3(p + 1.000) + 2p = 18.000 → 5p = 15.000 → p = 3.000 dan buku = 4.000. Jadi 2(4.000) + 5(3.000) = 8.000 + 15.000 = Rp23.000,00.'
+            },
+            {
+                badge: 'Contoh Soal TKA #3 • Aljabar (Barisan & Deret Geometri)',
+                kompetensi: 'Kompetensi: Menyelesaikan permasalahan terkait barisan dan deret geometri (bunga majemuk)',
+                text: 'Rina berinvestasi sebesar Rp7.000.000,00 pada produk B2026 dengan bunga majemuk 10% per tahun selama 3 tahun sampai jatuh tempo. Berapakah uang yang diperoleh Rina setelah jatuh tempo?',
+                options: ['Rp8.470.000,00', 'Rp9.100.000,00', 'Rp9.261.000,00', 'Rp9.317.000,00'],
+                answer: 3,
+                explanation: 'Mn = M0 × (1 + i)^n = 7.000.000 × (1,1)^3 = 7.000.000 × 1,331 = Rp9.317.000,00.'
+            },
+            {
+                badge: 'Contoh Soal TKA #4 • Aljabar (Fungsi Komposisi)',
+                kompetensi: 'Kompetensi: Menyelesaikan permasalahan terkait fungsi komposisi dan representasinya',
+                text: 'Diketahui fungsi f : R → R dan g : R → R. Jika g(x) = x - 1 dan (f ∘ g)(x) = x³ - 4x, maka nilai dari f(2) adalah ....',
+                options: ['9', '13', '15', '17'],
+                answer: 2,
+                explanation: 'Agar g(x) = 2, maka x - 1 = 2 → x = 3. Substitusi x = 3 ke (f ∘ g)(x): f(g(3)) = f(2) = 3³ - 4(3) = 27 - 12 = 15.'
+            }
+        ];
+
+        let currentTkaElemen = 'Semua';
+        let currentTkaSoalIndex = 0;
+
+        function renderTkaMatrixTable(filterElemen = 'Semua', keyword = '') {
+            const tbody = document.getElementById('tka-matrix-tbody');
+            if (!tbody) return;
+            const q = keyword.trim().toLowerCase();
+
+            const filtered = TKA_MATRIX_DATA.filter(row => {
+                const matchElemen = filterElemen === 'Semua' || row.elemen === filterElemen;
+                const matchText = !q ||
+                    row.elemen.toLowerCase().includes(q) ||
+                    row.subElemen.toLowerCase().includes(q) ||
+                    row.batasan.toLowerCase().includes(q) ||
+                    row.kompetensi.some(k => k.toLowerCase().includes(q));
+                return matchElemen && matchText;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-500 font-bold">Tidak ada data matriks yang cocok dengan pencarian Anda.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((row, idx) => `
+                <tr class="hover:bg-emerald-50/50 transition align-top">
+                    <td class="py-3.5 px-3.5 text-center font-black text-slate-700">${row.no || (filterElemen !== 'Semua' ? idx + 1 + '.' : '')}</td>
+                    <td class="py-3.5 px-4 font-extrabold text-[#26890c]">${row.elemen}</td>
+                    <td class="py-3.5 px-4 font-bold text-[#191627]">${row.subElemen}</td>
+                    <td class="py-3.5 px-4 text-slate-700 space-y-1">
+                        <p class="text-[11px] font-bold text-slate-500">Memahami, mengaplikasikan, dan bernalar untuk menyelesaikan permasalahan terkait:</p>
+                        <ul class="list-disc pl-4 space-y-0.5 text-xs">
+                            ${row.kompetensi.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </td>
+                    <td class="py-3.5 px-4 text-xs text-slate-600 bg-slate-50/70">${row.batasan}</td>
+                </tr>
+            `).join('');
+        }
+
+        function setTkaElemenFilter(elemen, btnEl) {
+            currentTkaElemen = elemen;
+            document.querySelectorAll('.tka-filter-btn').forEach(b => {
+                b.className = 'tka-filter-btn px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold cursor-pointer';
+            });
+            if (btnEl) {
+                btnEl.className = 'tka-filter-btn px-3 py-1 rounded-full bg-[#26890c] text-white text-xs font-extrabold cursor-pointer';
+            }
+            const keyword = document.getElementById('tka-search-input')?.value || '';
+            renderTkaMatrixTable(currentTkaElemen, keyword);
+        }
+
+        function filterTkaMatrix() {
+            const keyword = document.getElementById('tka-search-input')?.value || '';
+            renderTkaMatrixTable(currentTkaElemen, keyword);
+        }
+
+        function switchTkaSubTab(tab) {
+            ['matriks', 'kompetensi', 'contoh'].forEach(name => {
+                document.getElementById(`tka-panel-${name}`).classList.add('hidden');
+                const btn = document.getElementById(`tka-subtab-${name}`);
+                btn.className = 'px-3.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold cursor-pointer transition';
+            });
+            document.getElementById(`tka-panel-${tab}`).classList.remove('hidden');
+            document.getElementById(`tka-subtab-${tab}`).className = 'px-3.5 py-1.5 rounded-lg bg-white text-[#26890c] text-xs font-extrabold shadow cursor-pointer transition';
+            if (tab === 'contoh') renderTkaSampleQuestion();
+        }
+
+        function renderTkaSampleQuestion() {
+            const item = TKA_SAMPLE_QUESTIONS[currentTkaSoalIndex];
+            document.getElementById('tka-soal-badge').textContent = item.badge;
+            document.getElementById('tka-soal-kompetensi').textContent = item.kompetensi;
+            document.getElementById('tka-soal-text').textContent = item.text;
+            document.getElementById('tka-soal-feedback').classList.add('hidden');
+
+            const optColors = [
+                { bg: '#e21b3c', border: '#9e1028', label: 'A' },
+                { bg: '#1368ce', border: '#0b4182', label: 'B' },
+                { bg: '#d89e00', border: '#9c7200', label: 'C' },
+                { bg: '#26890c', border: '#195e07', label: 'D' }
+            ];
+
+            document.getElementById('tka-soal-options').innerHTML = item.options.map((opt, idx) => `
+                <button type="button" onclick="checkTkaSampleAnswer(${idx})"
+                        class="btn-tactile-color p-3 rounded-xl text-white text-left text-xs sm:text-sm font-extrabold flex items-center gap-2.5 cursor-pointer"
+                        style="background-color: ${optColors[idx].bg}; border-bottom-color: ${optColors[idx].border};">
+                    <span class="w-6 h-6 rounded-md bg-black/20 flex items-center justify-center text-xs font-black flex-shrink-0">${optColors[idx].label}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function checkTkaSampleAnswer(selectedIdx) {
+            const item = TKA_SAMPLE_QUESTIONS[currentTkaSoalIndex];
+            const fbBox = document.getElementById('tka-soal-feedback');
+            const fbTitle = document.getElementById('tka-soal-fb-title');
+            const fbDesc = document.getElementById('tka-soal-fb-desc');
+
+            fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+            if (selectedIdx === item.answer) {
+                fbBox.classList.add('bg-emerald-50', 'border-emerald-300');
+                fbTitle.className = 'font-black text-[#26890c]';
+                fbTitle.textContent = 'Jawaban Tepat! Sesuai Kunci Pusmendik.';
+            } else {
+                fbBox.classList.add('bg-rose-50', 'border-rose-300');
+                fbTitle.className = 'font-black text-[#e21b3c]';
+                fbTitle.textContent = `Kurang Tepat. Jawaban benar: ${item.options[item.answer]}`;
+            }
+            fbDesc.textContent = item.explanation;
+            playKeycapClick();
+        }
+
+        function nextTkaSoal() {
+            currentTkaSoalIndex = (currentTkaSoalIndex + 1) % TKA_SAMPLE_QUESTIONS.length;
+            renderTkaSampleQuestion();
+        }
+
+        function prevTkaSoal() {
+            currentTkaSoalIndex = (currentTkaSoalIndex - 1 + TKA_SAMPLE_QUESTIONS.length) % TKA_SAMPLE_QUESTIONS.length;
+            renderTkaSampleQuestion();
+        }
+
+        /* =========================================================
+           5. DATA & LOGIKA MENU 2: MATEMATIKA KELAS 10 (KURIKULUM MERDEKA)
+           ========================================================= */
+        const MATH_CLASS_10_DATA = [
+            {
+                id: 1,
+                bab: 'Bab 1',
+                title: 'Eksponen dan Logaritma',
+                color: '#e21b3c',
+                icon: 'ph-superscript',
+                shortDesc: 'Sifat bilangan berpangkat, fungsi eksponen, pertumbuhan/peluruhan, bentuk akar, dan sifat logaritma.',
+                goals: [
+                    'Menggeneralisasi sifat-sifat bilangan berpangkat (termasuk pangkat pecahan).',
+                    'Menerapkan fungsi eksponen dalam memodelkan pertumbuhan dan peluruhan.',
+                    'Menjelaskan definisi logaritma sebagai invers eksponen dan menggunakan sifat-sifatnya.'
+                ],
+                sections: [
+                    { name: '1. Sifat Bilangan Berpangkat', detail: 'Perkalian pangkat dengan basis sama menjumlahkan pangkatnya; pembagian mengurangkan pangkatnya.' },
+                    { name: '2. Pertumbuhan & Peluruhan', detail: 'Fungsi f(x) = a · b^x dengan b > 1 untuk pertumbuhan (bunga majemuk/bakteri) dan 0 < b < 1 untuk peluruhan.' },
+                    { name: '3. Logaritma', detail: 'Jika a^c = b dengan a > 0, a ≠ 1, dan b > 0, maka ᵃlog b = c.' }
+                ],
+                formulas: [
+                    'a^m × a^n = a^(m+n)   |   a^m / a^n = a^(m-n)',
+                    '(a^m)^n = a^(m·n)    |   a^(-n) = 1 / a^n',
+                    'ᵃlog(x·y) = ᵃlog x + ᵃlog y',
+                    'ᵃlog(x/y) = ᵃlog x - ᵃlog y   |   ᵃlog(x^n) = n · ᵃlog x'
+                ],
+                exampleQ: 'Tentukan nilai dari ²log 24 + ²log 12 - ²log 9!',
+                exampleA: 'Gunakan sifat penjumlahan dan pengurangan logaritma:\n= ²log ((24 × 12) / 9)\n= ²log (288 / 9)\n= ²log 32 = ²log (2^5) = 5.'
+            },
+            {
+                id: 2,
+                bab: 'Bab 2',
+                title: 'Barisan dan Deret',
+                color: '#1368ce',
+                icon: 'ph-trend-up',
+                shortDesc: 'Pola bilangan, barisan & deret aritmetika, barisan & deret geometri, serta deret tak hingga.',
+                goals: [
+                    'Menentukan suku ke-n dan jumlah n suku pertama barisan aritmetika dan geometri.',
+                    'Menyelesaikan masalah kontekstual bunga tunggal, bunga majemuk, dan deret tak hingga.'
+                ],
+                sections: [
+                    { name: '1. Barisan & Deret Aritmetika', detail: 'Memiliki selisih (beda, b) tetap antar dua suku berurutan: b = U_n - U_(n-1).' },
+                    { name: '2. Barisan & Deret Geometri', detail: 'Memiliki rasio (r) tetap antar dua suku berurutan: r = U_n / U_(n-1).' },
+                    { name: '3. Deret Geometri Tak Hingga', detail: 'Konvergen jika -1 < r < 1 dengan jumlah S_∞ = a / (1 - r).' }
+                ],
+                formulas: [
+                    'Aritmetika: U_n = a + (n - 1)b',
+                    'Deret Aritmetika: S_n = (n/2)(2a + (n - 1)b)',
+                    'Geometri: U_n = a · r^(n-1)',
+                    'Deret Tak Hingga: S_∞ = a / (1 - r)'
+                ],
+                exampleQ: 'Diketahui barisan aritmetika dengan U₃ = 11 dan U₇ = 27. Tentukan suku ke-10!',
+                exampleA: 'b = (U₇ - U₃) / (7 - 3) = (27 - 11) / 4 = 16 / 4 = 4.\na = U₃ - 2b = 11 - 8 = 3.\nU₁₀ = a + 9b = 3 + 9(4) = 39.'
+            },
+            {
+                id: 3,
+                bab: 'Bab 3',
+                title: 'Vektor dan Operasinya',
+                color: '#26890c',
+                icon: 'ph-arrows-out-cardinal',
+                shortDesc: 'Besaran vektor, vektor posisi, panjang vektor, penjumlahan/pengurangan vektor, dan perkalian skalar.',
+                goals: [
+                    'Menyatakan vektor secara geometris maupun aljabar (komponen bidang R² dan ruang R³).',
+                    'Melakukan operasi penjumlahan, pengurangan, dan perkalian skalar pada vektor.'
+                ],
+                sections: [
+                    { name: '1. Terminologi & Notasi Vektor', detail: 'Vektor memiliki besar (panjang) dan arah. Vektor AB = B - A.' },
+                    { name: '2. Panjang (Modulus) Vektor', detail: 'Dihitung menggunakan Teorema Pythagoras dari komponen-komponennya.' },
+                    { name: '3. Operasi Aljabar Vektor', detail: 'Penjumlahan dan pengurangan dilakukan per komponen seletak.' }
+                ],
+                formulas: [
+                    'Panjang vektor u = (x, y): |u| = √(x² + y²)',
+                    'Panjang vektor R³: |u| = √(x² + y² + z²)',
+                    'u + v = (x₁ + x₂, y₁ + y₂)',
+                    'k · u = (k·x, k·y)'
+                ],
+                exampleQ: 'Diketahui titik A(2, -1) dan B(6, 2). Tentukan panjang vektor AB!',
+                exampleA: 'Vektor AB = B - A = (6 - 2, 2 - (-1)) = (4, 3).\nPanjang |AB| = √(4² + 3²) = √(16 + 9) = √25 = 5 satuan.'
+            },
+            {
+                id: 4,
+                bab: 'Bab 4',
+                title: 'Trigonometri',
+                color: '#ffa602',
+                icon: 'ph-triangle',
+                shortDesc: 'Perbandingan trigonometri segitiga siku-siku (sin, cos, tan, csc, sec, cot), sudut istimewa, & aplikasi.',
+                goals: [
+                    'Menentukan nilai perbandingan trigonometri pada segitiga siku-siku.',
+                    'Menggunakan sudut istimewa (0°, 30°, 45°, 60°, 90°) untuk menghitung tinggi atau jarak objek.'
+                ],
+                sections: [
+                    { name: '1. Perbandingan Trigonometri Dasar', detail: 'Sin = Depan/Miring (DeMi), Cos = Samping/Miring (SaMi), Tan = Depan/Samping (DeSa).' },
+                    { name: '2. Kebalikan Trigonometri', detail: 'Cosec θ = 1/sin θ, Sec θ = 1/cos θ, dan Cot θ = 1/tan θ.' },
+                    { name: '3. Sudut Elevasi & Depresi', detail: 'Penerapan trigonometri untuk mengukur tinggi gedung, menara, atau jarak kapal.' }
+                ],
+                formulas: [
+                    'sin θ = depan / miring   |   cos θ = samping / miring',
+                    'tan θ = depan / samping = sin θ / cos θ',
+                    'sin 30° = 1/2   |   sin 45° = ½√2   |   sin 60° = ½√3',
+                    'cos 30° = ½√3   |   cos 45° = ½√2   |   cos 60° = 1/2'
+                ],
+                exampleQ: 'Seorang siswa berdiri 12 m dari kaki tiang bendera melihat puncak tiang dengan sudut elevasi 30°. Jika tinggi mata siswa 1,5 m, berapakah tinggi tiang?',
+                exampleA: 'tan 30° = t_atas / 12  →  (1/3)√3 = t_atas / 12\nt_atas = 4√3 m.\nTinggi tiang total = (4√3 + 1,5) meter.'
+            },
+            {
+                id: 5,
+                bab: 'Bab 5',
+                title: 'SPLTV & SPtLDV',
+                color: '#864cbf',
+                icon: 'ph-intersect',
+                shortDesc: 'Sistem Persamaan Linear Tiga Variabel (SPLTV) dan Sistem Pertidaksamaan Linear Dua Variabel.',
+                goals: [
+                    'Memodelkan masalah kontekstual ke dalam SPLTV dan menyelesaikannya dengan eliminasi/substitusi.',
+                    'Menentukan daerah himpunan penyelesaian (DHP) dari SPtLDV.'
+                ],
+                sections: [
+                    { name: '1. SPLTV', detail: 'Terdiri dari tiga persamaan linear dengan tiga variabel (x, y, z).' },
+                    { name: '2. Metode Penyelesaian SPLTV', detail: 'Kombinasi eliminasi satu variabel untuk menjadi SPLDV, lalu substitusi balik.' },
+                    { name: '3. SPtLDV & Daerah Penyelesaian', detail: 'Menggambar garis pembatas dan melakukan uji titik (misal (0,0)) untuk mengarsir DHP.' }
+                ],
+                formulas: [
+                    'Bentuk Umum SPLTV: a₁x + b₁y + c₁z = d₁',
+                    'Garis penuh (—) untuk tanda ≤ atau ≥',
+                    'Garis putus-putus (- - -) untuk tanda < atau >'
+                ],
+                exampleQ: 'Diketahui x + y + z = 6, x - y + z = 2, dan 2x + y - z = 1. Tentukan nilai y!',
+                exampleA: 'Kurangkan persamaan (1) dan (2):\n(x + y + z) - (x - y + z) = 6 - 2\n2y = 4  →  y = 2.'
+            },
+            {
+                id: 6,
+                bab: 'Bab 6',
+                title: 'Fungsi Kuadrat',
+                color: '#e21b3c',
+                icon: 'ph-wave-sine',
+                shortDesc: 'Karakteristik parabola f(x) = ax² + bx + c, diskriminan, titik puncak, sumbu simetri, & menyusun fungsi.',
+                goals: [
+                    'Menganalisis pengaruh koefisien a, b, c dan diskriminan D terhadap grafik parabola.',
+                    'Menentukan titik puncak dan menyusun persamaan fungsi kuadrat dari grafik.'
+                ],
+                sections: [
+                    { name: '1. Arah Terbuka Parabola', detail: 'Jika a > 0 parabola terbuka ke atas (nilai minimum); jika a < 0 terbuka ke bawah (nilai maksimum).' },
+                    { name: '2. Diskriminan (D = b² - 4ac)', detail: 'D > 0 memotong sumbu-X di 2 titik; D = 0 menyinggung sumbu-X; D < 0 tidak memotong sumbu-X.' },
+                    { name: '3. Titik Puncak (x_p, y_p)', detail: 'x_p = -b / (2a) merupakan sumbu simetri, dan y_p = f(x_p) adalah nilai optimum.' }
+                ],
+                formulas: [
+                    'f(x) = ax² + bx + c   (a ≠ 0)',
+                    'Diskriminan: D = b² - 4ac',
+                    'Titik Puncak: (-b/2a , -D/4a)',
+                    'Jika puncak (x_p, y_p): f(x) = a(x - x_p)² + y_p'
+                ],
+                exampleQ: 'Tentukan koordinat titik puncak dari fungsi kuadrat f(x) = x² - 6x + 5!',
+                exampleA: 'a = 1, b = -6, c = 5.\nx_p = -(-6) / (2·1) = 3.\ny_p = (3)² - 6(3) + 5 = 9 - 18 + 5 = -4.\nJadi titik puncaknya adalah (3, -4).'
+            },
+            {
+                id: 7,
+                bab: 'Bab 7',
+                title: 'Statistika',
+                color: '#1368ce',
+                icon: 'ph-chart-bar',
+                shortDesc: 'Penyajian data (histogram, ogive), ukuran pemusatan (mean, median, modus), & ukuran letak/penyebaran.',
+                goals: [
+                    'Menghitung mean, median, dan modus data tunggal maupun data berkelompok.',
+                    'Menentukan kuartil (Q₁, Q₂, Q₃), jangkauan interkuartil, simpangan baku, dan varians.'
+                ],
+                sections: [
+                    { name: '1. Ukuran Pemusatan Data', detail: 'Mean (rata-rata), Median (nilai tengah data terurut), dan Modus (nilai paling sering muncul).' },
+                    { name: '2. Ukuran Letak Data', detail: 'Kuartil membagi data terurut menjadi 4 bagian sama banyak (Q₁, Q₂, Q₃).' },
+                    { name: '3. Ukuran Penyebaran Data', detail: 'Jangkauan (R = X_maks - X_min), Jangkauan Interkuartil (H = Q₃ - Q₁), Varians, dan Simpangan Baku.' }
+                ],
+                formulas: [
+                    'Mean Kelompok: x̄ = Σ(f_i · x_i) / Σf_i',
+                    'Median: Me = Tb + [ ((½n - fk) / f_Me) · p ]',
+                    'Modus: Mo = Tb + [ (d₁ / (d₁ + d₂)) · p ]',
+                    'Simpangan Interkuartil: Qd = ½(Q₃ - Q₁)'
+                ],
+                exampleQ: 'Tentukan median dan jangkauan dari data: 4, 7, 5, 9, 10, 6, 8!',
+                exampleA: 'Urutkan data: 4, 5, 6, 7, 8, 9, 10 (n = 7).\nMedian (data ke-4) = 7.\nJangkauan = 10 - 4 = 6.'
+            },
+            {
+                id: 8,
+                bab: 'Bab 8',
+                title: 'Peluang',
+                color: '#26890c',
+                icon: 'ph-dice-five',
+                shortDesc: 'Ruang sampel, distribusi peluang, kejadian saling lepas (A ∪ B), dan kejadian tidak saling lepas.',
+                goals: [
+                    'Menentukan ruang sampel dan nilai peluang suatu kejadian.',
+                    'Membedakan kejadian saling lepas dan tidak saling lepas serta menghitung peluang gabungannya.'
+                ],
+                sections: [
+                    { name: '1. Peluang Kejadian Sederhana', detail: 'P(A) = n(A) / n(S) dengan nilai 0 ≤ P(A) ≤ 1.' },
+                    { name: '2. Kejadian Saling Lepas', detail: 'Dua kejadian tidak memiliki irisan (A ∩ B = ∅), sehingga P(A ∪ B) = P(A) + P(B).' },
+                    { name: '3. Kejadian Tidak Saling Lepas', detail: 'Memiliki irisan bersama: P(A ∪ B) = P(A) + P(B) - P(A ∩ B).' }
+                ],
+                formulas: [
+                    'P(A) = n(A) / n(S)',
+                    'Peluang Komplemen: P(Aᶜ) = 1 - P(A)',
+                    'Saling Lepas: P(A ∪ B) = P(A) + P(B)',
+                    'Tidak Saling Lepas: P(A ∪ B) = P(A) + P(B) - P(A ∩ B)'
+                ],
+                exampleQ: 'Sebuah dadu bersisi enam dilempar sekali. Tentukan peluang muncul mata dadu genap atau prima!',
+                exampleA: 'S = {1,2,3,4,5,6} → n(S) = 6.\nGenap A = {2,4,6}, Prima B = {2,3,5}.\nIrisan A ∩ B = {2} → n(A ∩ B) = 1.\nP(A ∪ B) = 3/6 + 3/6 - 1/6 = 5/6.'
+            }
+        ];
+
+        const MATH_QUIZ_BANK = [
+            {
+                bab: 'Bab 1: Eksponen & Logaritma',
+                q: 'Hasil dari (2³ × 2⁴) / 2⁵ adalah ....',
+                options: ['2', '4', '8', '16'],
+                answer: 1,
+                explanation: '(2^(3+4)) / 2^5 = 2^7 / 2^5 = 2^(7-5) = 2² = 4.'
+            },
+            {
+                bab: 'Bab 2: Barisan & Deret',
+                q: 'Suku ke-15 dari barisan aritmetika 2, 5, 8, 11, ... adalah ....',
+                options: ['41', '44', '47', '50'],
+                answer: 1,
+                explanation: 'a = 2, b = 3. Maka U₁₅ = a + 14b = 2 + 14(3) = 2 + 42 = 44.'
+            },
+            {
+                bab: 'Bab 3: Vektor dan Operasinya',
+                q: 'Jika vektor u = (3, -4), maka panjang vektor |u| adalah ....',
+                options: ['1', '5', '7', '25'],
+                answer: 1,
+                explanation: '|u| = √(3² + (-4)²) = √(9 + 16) = √25 = 5.'
+            },
+            {
+                bab: 'Bab 4: Trigonometri',
+                q: 'Nilai dari sin 30° + cos 60° adalah ....',
+                options: ['0', '1/2', '1', '√3'],
+                answer: 2,
+                explanation: 'sin 30° = 1/2 dan cos 60° = 1/2, sehingga 1/2 + 1/2 = 1.'
+            },
+            {
+                bab: 'Bab 5: SPLTV & SPtLDV',
+                q: 'Jika x + y + z = 10 dan x + z = 6, maka nilai y adalah ....',
+                options: ['2', '4', '6', '16'],
+                answer: 1,
+                explanation: 'Substitusi (x + z) = 6 ke x + y + z = 10 diperoleh 6 + y = 10 → y = 4.'
+            },
+            {
+                bab: 'Bab 6: Fungsi Kuadrat',
+                q: 'Sumbu simetri dari grafik fungsi kuadrat f(x) = x² - 8x + 12 adalah ....',
+                options: ['x = -4', 'x = 2', 'x = 4', 'x = 8'],
+                answer: 2,
+                explanation: 'x_p = -b / (2a) = -(-8) / (2·1) = 8 / 2 = 4.'
+            },
+            {
+                bab: 'Bab 7: Statistika',
+                q: 'Median dari data: 12, 8, 15, 10, 20 adalah ....',
+                options: ['10', '12', '13', '15'],
+                answer: 1,
+                explanation: 'Urutkan data: 8, 10, 12, 15, 20. Nilai tengah (data ke-3) adalah 12.'
+            },
+            {
+                bab: 'Bab 8: Peluang',
+                q: 'Dua koin dilempar bersamaan sekali. Peluang muncul keduanya angka (AA) adalah ....',
+                options: ['1/4', '1/3', '1/2', '3/4'],
+                answer: 0,
+                explanation: 'Ruang sampel S = {AA, AG, GA, GG} → n(S) = 4. Kejadian AA hanya 1, sehingga P(AA) = 1/4.'
+            }
+        ];
+
+        function renderMathChaptersGrid(filterText = '') {
+            const grid = document.getElementById('math-chapters-grid');
+            if (!grid) return;
+            const query = filterText.trim().toLowerCase();
+            const filtered = MATH_CLASS_10_DATA.filter(item =>
+                item.title.toLowerCase().includes(query) ||
+                item.shortDesc.toLowerCase().includes(query) ||
+                item.bab.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500 text-sm font-bold">Topik "${filterText}" tidak ditemukan.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => `
+                <div class="group rounded-xl border-2 border-slate-200 hover:border-[#46178f] bg-white p-4 flex flex-col justify-between shadow-sm hover:shadow-lg transition-all duration-200">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-0.5 rounded-md text-[11px] font-black text-white" style="background-color: ${item.color};">
+                                ${item.bab}
+                            </span>
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-base" style="background-color: ${item.color};">
+                                <i class="ph-bold ${item.icon}"></i>
+                            </div>
+                        </div>
+                        <h3 class="font-black text-base text-[#191627] group-hover:text-[#46178f] transition-colors leading-snug">
+                            ${item.title}
+                        </h3>
+                        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed line-clamp-3">
+                            ${item.shortDesc}
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <button type="button" onclick="openMathChapterDetail(${item.id})"
+                                class="flex-1 py-2 px-3 rounded-lg bg-[#46178f] hover:bg-[#311068] text-white text-xs font-extrabold transition cursor-pointer">
+                            Pelajari Materi
+                        </button>
+                        <button type="button" onclick="openQuizForChapter(${item.id - 1})"
+                                class="py-2 px-2.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-800 text-xs font-extrabold transition cursor-pointer"
+                                title="Latihan Soal Bab Ini">
+                            Kuis
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterMathChapters() {
+            const val = document.getElementById('math-search-input').value;
+            closeMathChapterDetail();
+            renderMathChaptersGrid(val);
+        }
+
+        function openMathChapterDetail(id) {
+            const chapter = MATH_CLASS_10_DATA.find(c => c.id === id);
+            if (!chapter) return;
+
+            document.getElementById('math-chapters-grid').classList.add('hidden');
+            const detailBox = document.getElementById('math-chapter-detail');
+            detailBox.classList.remove('hidden');
+
+            document.getElementById('detail-bab-badge').textContent = `${chapter.bab} • Matematika Kelas 10`;
+            document.getElementById('detail-bab-title').textContent = chapter.title;
+            document.getElementById('detail-bab-desc').textContent = chapter.shortDesc;
+
+            document.getElementById('detail-bab-goals').innerHTML = chapter.goals.map(g => `<li>${g}</li>`).join('');
+            document.getElementById('detail-bab-sections').innerHTML = chapter.sections.map(s => `
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+                    <div class="text-xs font-extrabold text-[#191627]">${s.name}</div>
+                    <p class="text-xs text-slate-600 mt-0.5 leading-relaxed">${s.detail}</p>
+                </div>
+            `).join('');
+
+            document.getElementById('detail-bab-formulas').innerHTML = chapter.formulas.map(f => `
+                <div class="px-3 py-2 rounded-lg bg-white/10 border border-white/15">${f}</div>
+            `).join('');
+
+            document.getElementById('detail-bab-example-q').textContent = chapter.exampleQ;
+            document.getElementById('detail-bab-example-a').textContent = chapter.exampleA;
+
+            const quizBtn = document.getElementById('detail-start-quiz-btn');
+            quizBtn.onclick = () => openQuizForChapter(id - 1);
+            playKeycapClick();
+        }
+
+        function closeMathChapterDetail() {
+            document.getElementById('math-chapter-detail').classList.add('hidden');
+            document.getElementById('math-chapters-grid').classList.remove('hidden');
+        }
+
+        function renderFormulaSheet() {
+            const container = document.getElementById('math-panel-rumus');
+            if (!container) return;
+            container.innerHTML = MATH_CLASS_10_DATA.map(item => `
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-black text-white" style="background-color: ${item.color};">${item.bab}</span>
+                        <h4 class="font-black text-sm text-[#191627]">${item.title}</h4>
+                    </div>
+                    <div class="space-y-1.5 font-mono text-xs text-slate-800">
+                        ${item.formulas.map(f => `<div class="p-2 rounded bg-white border border-slate-200">${f}</div>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function switchMathSubTab(tab) {
+            ['materi', 'rumus', 'kuis'].forEach(name => {
+                document.getElementById(`math-panel-${name}`).classList.add('hidden');
+                const btn = document.getElementById(`subtab-${name}`);
+                btn.className = 'px-3.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-extrabold cursor-pointer transition';
+            });
+            document.getElementById(`math-panel-${tab}`).classList.remove('hidden');
+            document.getElementById(`subtab-${tab}`).className = 'px-3.5 py-1.5 rounded-lg bg-[#ffa602] text-[#191627] text-xs font-black shadow cursor-pointer transition';
+
+            if (tab === 'rumus') renderFormulaSheet();
+            if (tab === 'kuis') startMathQuiz(0);
+        }
+
+        let mathQuizIndex = 0;
+        let mathQuizScore = 0;
+        let mathQuizAnswered = false;
+
+        function openQuizForChapter(startIndex) {
+            switchMathSubTab('kuis');
+            startMathQuiz(startIndex);
+        }
+
+        function startMathQuiz(startIndex = 0) {
+            mathQuizIndex = startIndex;
+            mathQuizScore = 0;
+            document.getElementById('math-quiz-arena').classList.remove('hidden');
+            document.getElementById('math-quiz-result').classList.add('hidden');
+            renderMathQuizQuestion();
+        }
+
+        function renderMathQuizQuestion() {
+            mathQuizAnswered = false;
+            const current = MATH_QUIZ_BANK[mathQuizIndex];
+            document.getElementById('math-quiz-progress').textContent = `Soal ${mathQuizIndex + 1} dari ${MATH_QUIZ_BANK.length}`;
+            document.getElementById('math-quiz-topic').textContent = current.bab;
+            document.getElementById('math-quiz-score').textContent = `Skor: ${mathQuizScore}`;
+            document.getElementById('math-quiz-question').textContent = current.q;
+            document.getElementById('math-quiz-feedback').classList.add('hidden');
+
+            const optColors = [
+                { bg: '#e21b3c', border: '#9e1028', label: 'A' },
+                { bg: '#1368ce', border: '#0b4182', label: 'B' },
+                { bg: '#d89e00', border: '#9c7200', label: 'C' },
+                { bg: '#26890c', border: '#195e07', label: 'D' }
+            ];
+
+            document.getElementById('math-quiz-options').innerHTML = current.options.map((opt, idx) => `
+                <button type="button" onclick="checkMathQuizAnswer(${idx})"
+                        class="btn-tactile-color p-3 rounded-xl text-white text-left text-xs sm:text-sm font-extrabold flex items-center gap-2.5 cursor-pointer"
+                        style="background-color: ${optColors[idx].bg}; border-bottom-color: ${optColors[idx].border};">
+                    <span class="w-6 h-6 rounded-md bg-black/20 flex items-center justify-center text-xs font-black">${optColors[idx].label}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function checkMathQuizAnswer(selectedIdx) {
+            if (mathQuizAnswered) return;
+            mathQuizAnswered = true;
+            const current = MATH_QUIZ_BANK[mathQuizIndex];
+            const fbBox = document.getElementById('math-quiz-feedback');
+            const fbTitle = document.getElementById('math-quiz-fb-title');
+            const fbDesc = document.getElementById('math-quiz-fb-desc');
+
+            fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'bg-rose-50', 'border-rose-300');
+            if (selectedIdx === current.answer) {
+                mathQuizScore += 125;
+                document.getElementById('math-quiz-score').textContent = `Skor: ${mathQuizScore}`;
+                fbBox.classList.add('bg-emerald-50', 'border-emerald-300');
+                fbTitle.className = 'font-black text-[#26890c]';
+                fbTitle.textContent = 'Benar! (+125 Poin)';
+            } else {
+                fbBox.classList.add('bg-rose-50', 'border-rose-300');
+                fbTitle.className = 'font-black text-[#e21b3c]';
+                fbTitle.textContent = `Kurang Tepat. Jawaban benar: ${current.options[current.answer]}`;
+            }
+            fbDesc.textContent = current.explanation;
+            playKeycapClick();
+        }
+
+        function nextMathQuiz() {
+            if (mathQuizIndex + 1 < MATH_QUIZ_BANK.length) {
+                mathQuizIndex++;
+                renderMathQuizQuestion();
+            } else {
+                document.getElementById('math-quiz-arena').classList.add('hidden');
+                document.getElementById('math-quiz-result').classList.remove('hidden');
+                document.getElementById('math-quiz-final-score').textContent = `Skor Akhir: ${mathQuizScore} / 1000`;
+                document.getElementById('math-quiz-final-msg').textContent = mathQuizScore >= 750
+                    ? 'Luar biasa! Pemahaman Matematika Kelas 10 Anda sangat kuat.'
+                    : 'Bagus! Ulangi kembali materi pada bab yang masih keliru untuk hasil maksimal.';
+            }
+        }
+
+        /* =========================================================
+           6. MENU 3 (TUGAS PDF) & MENU 4 (KUMPUL TUGAS SISWA)
+           ========================================================= */
+        const pdfBlobUrlMap = new Map();
+        const submittedFileBlobMap = new Map();
+
+        const DEFAULT_PDF_TASKS = [
+            {
+                id: 'pdf-default-1',
+                title: 'LKPD 1 — Eksponen dan Logaritma Kelas 10',
+                desc: 'Kerjakan 10 soal latihan menyederhanakan bentuk pangkat dan persamaan logaritma pada lembar PDF ini.',
+                deadline: 'Jumat, 18 Des 2026',
+                fileName: 'LKPD_01_Eksponen_Logaritma_SKANEL.pdf',
+                fileSize: '420 KB',
+                uploadedBy: 'Guru Matematika'
+            },
+            {
+                id: 'pdf-default-2',
+                title: 'Tugas Terstruktur 2 — Barisan dan Deret Aritmetika & Geometri',
+                desc: 'Selesaikan studi kasus bunga majemuk dan deret tak hingga, lalu unggah jawaban melalui Menu Kumpul.',
+                deadline: 'Senin, 21 Des 2026',
+                fileName: 'Tugas_02_Barisan_Deret_SKANEL.pdf',
+                fileSize: '515 KB',
+                uploadedBy: 'Admin Unimath SKANEL'
+            }
+        ];
+
+        function getStoredPdfTasks() {
+            try {
+                const raw = localStorage.getItem('unimath_skanel_pdf_tasks');
+                if (!raw) {
+                    localStorage.setItem('unimath_skanel_pdf_tasks', JSON.stringify(DEFAULT_PDF_TASKS));
+                    return [...DEFAULT_PDF_TASKS];
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return [...DEFAULT_PDF_TASKS];
+            }
+        }
+
+        function saveStoredPdfTasks(list) {
+            try {
+                localStorage.setItem('unimath_skanel_pdf_tasks', JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function canManagePdfTasks() {
+            return activeLoggedUser && (activeLoggedUser.role === 'Guru' || activeLoggedUser.role === 'Admin');
+        }
+
+        function createSamplePdfBlobUrl(title, desc, deadline) {
+            const safeTitle = title.replace(/[()\\]/g, ' ');
+            const safeDesc = desc.slice(0, 72).replace(/[()\\]/g, ' ');
+            const safeDeadline = deadline.replace(/[()\\]/g, ' ');
+            const pdfContent = `%PDF-1.4
+1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
+2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
+3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj
+4 0 obj << /Length 260 >>
+stream
+BT
+/F1 18 Tf 50 770 Td (UNIMATH SKANEL - LEMBAR DOKUMEN PDF) Tj
+/F1 13 Tf 0 -32 Td (${safeTitle}) Tj
+/F1 11 Tf 0 -24 Td (Keterangan: ${safeDesc}) Tj
+/F1 11 Tf 0 -22 Td (Waktu: ${safeDeadline}) Tj
+ET
+endstream
+endobj
+5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000229 00000 n 
+0000000540 00000 n 
+trailer << /Size 6 /Root 1 0 R >>
+startxref
+610
+%%EOF`;
+            const blob = new Blob([pdfContent], { type: 'application/pdf' });
+            return URL.createObjectURL(blob);
+        }
+
+        function handleUploadPdfTask(e) {
+            e.preventDefault();
+            if (!canManagePdfTasks()) {
+                showToast('Hanya akun Guru atau Admin yang dapat mengupload tugas PDF.');
+                return;
+            }
+
+            const title = document.getElementById('pdf-task-title').value.trim();
+            const deadline = document.getElementById('pdf-task-deadline').value.trim();
+            const desc = document.getElementById('pdf-task-desc').value.trim();
+            const fileInput = document.getElementById('pdf-task-file');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showToast('Silakan pilih file PDF terlebih dahulu.');
+                return;
+            }
+            if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                showToast('Format file harus berupa PDF (.pdf).');
+                return;
+            }
+
+            const taskId = 'pdf-' + Date.now();
+            const blobUrl = URL.createObjectURL(file);
+            pdfBlobUrlMap.set(taskId, blobUrl);
+
+            const sizeKb = Math.max(1, Math.round(file.size / 1024));
+            const tasks = getStoredPdfTasks();
+            tasks.unshift({
+                id: taskId,
+                title,
+                desc,
+                deadline,
+                fileName: file.name,
+                fileSize: `${sizeKb} KB`,
+                uploadedBy: `${activeLoggedUser.role} (${activeLoggedUser.name})`
+            });
+            saveStoredPdfTasks(tasks);
+
+            e.target.reset();
+            renderPdfTasksUI();
+            playKeycapClick();
+            showToast(`File PDF "${file.name}" berhasil diupload ke daftar tugas siswa!`);
+        }
+
+        function deletePdfTask(taskId) {
+            if (!canManagePdfTasks()) {
+                showToast('Hanya akun Guru atau Admin yang dapat menghapus tugas.');
+                return;
+            }
+            const tasks = getStoredPdfTasks();
+            const idx = tasks.findIndex(t => t.id === taskId);
+            if (idx === -1) return;
+
+            const removed = tasks.splice(idx, 1)[0];
+            saveStoredPdfTasks(tasks);
+            if (pdfBlobUrlMap.has(taskId)) {
+                URL.revokeObjectURL(pdfBlobUrlMap.get(taskId));
+                pdfBlobUrlMap.delete(taskId);
+            }
+            renderPdfTasksUI();
+            playKeycapClick();
+            showToast(`Tugas "${removed.title}" telah dihapus.`);
+        }
+
+        function previewPdfTask(taskId) {
+            const tasks = getStoredPdfTasks();
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+
+            let url = pdfBlobUrlMap.get(taskId);
+            if (!url) {
+                url = createSamplePdfBlobUrl(task.title, task.desc, task.deadline);
+                pdfBlobUrlMap.set(taskId, url);
+            }
+            window.open(url, '_blank');
+        }
+
+        function renderPdfTasksUI() {
+            const tasks = getStoredPdfTasks();
+            const isManager = canManagePdfTasks();
+
+            const uploadBox = document.getElementById('tugas-teacher-upload-box');
+            const roleBadge = document.getElementById('tugas-role-badge');
+            const subtitle = document.getElementById('tugas-subtitle');
+            const totalCount = document.getElementById('tugas-total-count');
+            const listEl = document.getElementById('tugas-pdf-list');
+
+            if (totalCount) totalCount.textContent = `${tasks.length} Tugas`;
+
+            if (isManager) {
+                if (uploadBox) uploadBox.classList.remove('hidden');
+                if (roleBadge) {
+                    roleBadge.textContent = `Mode ${activeLoggedUser.role} (Upload & Hapus PDF)`;
+                    roleBadge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-300 text-amber-950';
+                }
+                if (subtitle) subtitle.textContent = 'Anda masuk sebagai Guru/Admin. Anda dapat mengupload file PDF tugas baru atau menghapus tugas yang ada.';
+            } else {
+                if (uploadBox) uploadBox.classList.add('hidden');
+                if (roleBadge) {
+                    roleBadge.textContent = 'Mode Siswa (Lihat & Unduh Tugas)';
+                    roleBadge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-white/20 text-white';
+                }
+                if (subtitle) subtitle.textContent = 'Menampilkan daftar file tugas PDF yang telah diunggah oleh Guru atau Admin.';
+            }
+
+            if (listEl) {
+                if (tasks.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="p-8 text-center rounded-xl border-2 border-dashed border-slate-200 text-slate-500 text-xs sm:text-sm font-bold">
+                            Belum ada file tugas PDF yang diunggah oleh Guru atau Admin.
+                        </div>
+                    `;
+                } else {
+                    listEl.innerHTML = tasks.map(task => `
+                        <div class="p-4 rounded-xl border-2 border-slate-200 hover:border-[#1368ce] bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition">
+                            <div class="flex items-start gap-3.5 min-w-0">
+                                <div class="w-11 h-11 rounded-xl bg-rose-100 text-[#e21b3c] flex items-center justify-center text-2xl flex-shrink-0">
+                                    <i class="ph-fill ph-file-pdf"></i>
+                                </div>
+                                <div class="space-y-1 min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-sky-100 text-[#1368ce]">PDF • ${task.fileSize}</span>
+                                        <span class="text-[11px] font-bold text-slate-500">Batas: ${task.deadline}</span>
+                                    </div>
+                                    <h3 class="text-sm sm:text-base font-black text-[#191627] truncate">${task.title}</h3>
+                                    <p class="text-xs text-slate-600 leading-relaxed">${task.desc}</p>
+                                    <div class="text-[11px] text-slate-400 font-semibold">
+                                        File: <span class="text-slate-600">${task.fileName}</span> • Diunggah oleh ${task.uploadedBy}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-2 flex-shrink-0 self-end sm:self-center">
+                                <button type="button" onclick="previewPdfTask('${task.id}')"
+                                        class="px-3.5 py-2 rounded-lg bg-[#1368ce] hover:bg-[#0f54a8] text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
+                                    <i class="ph-bold ph-eye"></i> Lihat PDF
+                                </button>
+                                ${!isManager ? `
+                                <button type="button" onclick="goToSubmitTask('${task.id}')"
+                                        class="px-3.5 py-2 rounded-lg bg-[#26890c] hover:brightness-110 text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer">
+                                    <i class="ph-bold ph-upload-simple"></i> Kumpul Tugas
+                                </button>
+                                ` : `
+                                <button type="button" onclick="deletePdfTask('${task.id}')"
+                                        class="px-3.5 py-2 rounded-lg bg-[#e21b3c] hover:bg-[#b81430] text-white text-xs font-extrabold flex items-center gap-1.5 cursor-pointer"
+                                        title="Hapus Tugas PDF">
+                                    <i class="ph-bold ph-trash"></i> Hapus
+                                </button>
+                                `}
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // Sinkronkan pilihan tugas pada Menu 4 (Kumpul)
+            const kumpulSelect = document.getElementById('kumpul-task-select');
+            if (kumpulSelect) {
+                kumpulSelect.innerHTML = tasks.length
+                    ? tasks.map((t) => `<option value="${t.id}">${t.title} (Batas: ${t.deadline})</option>`).join('')
+                    : `<option value="">Belum ada tugas dari Guru/Admin</option>`;
+            }
+            renderSubmissionsListUI();
+        }
+
+        function getStoredSubmissions() {
+            try {
+                const raw = localStorage.getItem('unimath_skanel_submissions');
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveStoredSubmissions(list) {
+            try {
+                localStorage.setItem('unimath_skanel_submissions', JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function goToSubmitTask(taskId) {
+            switchTab('buat');
+            const selectEl = document.getElementById('kumpul-task-select');
+            if (selectEl && taskId) {
+                selectEl.value = taskId;
+                updateSelectedTaskInfo();
+            }
+        }
+
+        function updateSelectedTaskInfo() {
+            const selectEl = document.getElementById('kumpul-task-select');
+            const infoBox = document.getElementById('kumpul-selected-task-info');
+            if (!selectEl || !infoBox) return;
+
+            const tasks = getStoredPdfTasks();
+            const selected = tasks.find(t => t.id === selectEl.value);
+            if (!selected) {
+                infoBox.classList.add('hidden');
+                return;
+            }
+            infoBox.classList.remove('hidden');
+            document.getElementById('kumpul-task-meta-title').textContent = selected.title;
+            document.getElementById('kumpul-task-meta-desc').textContent = `${selected.desc} • Batas: ${selected.deadline} (Oleh ${selected.uploadedBy})`;
+        }
+
+        function handleStudentUploadSubmission(e) {
+            e.preventDefault();
+            if (canManagePdfTasks()) {
+                showToast('Menu upload jawaban khusus untuk Siswa. Guru/Admin dapat memantau hasil kumpul di bawah.');
+                return;
+            }
+
+            const tasks = getStoredPdfTasks();
+            const taskId = document.getElementById('kumpul-task-select').value;
+            const targetTask = tasks.find(t => t.id === taskId);
+            if (!targetTask) {
+                showToast('Pilih tugas yang tersedia terlebih dahulu.');
+                return;
+            }
+
+            const studentName = document.getElementById('kumpul-student-name').value.trim();
+            const studentKelas = document.getElementById('kumpul-student-kelas').value.trim();
+            const note = document.getElementById('kumpul-student-note').value.trim();
+            const fileInput = document.getElementById('kumpul-answer-file');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showToast('Silakan pilih file tugas jawaban Anda untuk diunggah.');
+                return;
+            }
+
+            const subId = 'sub-' + Date.now();
+            const blobUrl = URL.createObjectURL(file);
+            submittedFileBlobMap.set(subId, blobUrl);
+
+            const sizeKb = Math.max(1, Math.round(file.size / 1024));
+            const nowStr = new Date().toLocaleString('id-ID', {
+                day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+
+            const submissions = getStoredSubmissions();
+            submissions.unshift({
+                id: subId,
+                taskId: targetTask.id,
+                taskTitle: targetTask.title,
+                studentName,
+                studentKelas,
+                studentEmail: activeLoggedUser ? activeLoggedUser.email : '',
+                fileName: file.name,
+                fileSize: `${sizeKb} KB`,
+                note: note || 'Tugas telah dikumpulkan.',
+                submittedAt: nowStr
+            });
+            saveStoredSubmissions(submissions);
+
+            fileInput.value = '';
+            document.getElementById('kumpul-student-note').value = '';
+            renderSubmissionsListUI();
+            playKeycapClick();
+            showToast(`File "${file.name}" berhasil diupload untuk tugas "${targetTask.title}"!`);
+        }
+
+        function deleteSubmission(subId) {
+            const submissions = getStoredSubmissions();
+            const idx = submissions.findIndex(s => s.id === subId);
+            if (idx === -1) return;
+            const removed = submissions.splice(idx, 1)[0];
+            saveStoredSubmissions(submissions);
+            if (submittedFileBlobMap.has(subId)) {
+                URL.revokeObjectURL(submittedFileBlobMap.get(subId));
+                submittedFileBlobMap.delete(subId);
+            }
+            renderSubmissionsListUI();
+            showToast(`Pengumpulan "${removed.fileName}" dihapus.`);
+        }
+
+        function openSubmittedFile(subId) {
+            const submissions = getStoredSubmissions();
+            const item = submissions.find(s => s.id === subId);
+            if (!item) return;
+
+            let url = submittedFileBlobMap.get(subId);
+            if (!url) {
+                url = createSamplePdfBlobUrl(
+                    `Jawaban: ${item.taskTitle}`,
+                    `Dikumpulkan oleh ${item.studentName} (${item.studentKelas}) - ${item.note}`,
+                    item.submittedAt
+                );
+                submittedFileBlobMap.set(subId, url);
+            }
+            window.open(url, '_blank');
+        }
+
+        function renderSubmissionsListUI() {
+            const isManager = canManagePdfTasks();
+            const studentFormBox = document.getElementById('kumpul-student-form-box');
+            const teacherBanner = document.getElementById('kumpul-teacher-banner');
+            const roleBadge = document.getElementById('kumpul-role-badge');
+            const listTitle = document.getElementById('kumpul-history-title');
+            const listEl = document.getElementById('kumpul-submissions-list');
+
+            if (activeLoggedUser && activeLoggedUser.role === 'Siswa') {
+                const nameInput = document.getElementById('kumpul-student-name');
+                const kelasInput = document.getElementById('kumpul-student-kelas');
+                const match = activeLoggedUser.name.match(/^(.+?)\s*\((.+?)\)$/);
+                if (nameInput && !nameInput.value) nameInput.value = match ? match[1] : activeLoggedUser.name;
+                if (kelasInput && !kelasInput.value && match) kelasInput.value = match[2];
+            }
+
+            if (isManager) {
+                if (studentFormBox) studentFormBox.classList.add('hidden');
+                if (teacherBanner) teacherBanner.classList.remove('hidden');
+                if (roleBadge) {
+                    roleBadge.textContent = `Mode ${activeLoggedUser.role} (Rekap Pengumpulan Siswa)`;
+                    roleBadge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-300 text-amber-950';
+                }
+                if (listTitle) listTitle.textContent = 'Daftar Tugas yang Sudah Dikumpulkan Siswa';
+            } else {
+                if (studentFormBox) studentFormBox.classList.remove('hidden');
+                if (teacherBanner) teacherBanner.classList.add('hidden');
+                if (roleBadge) {
+                    roleBadge.textContent = 'Akses Siswa (Upload Jawaban Tugas)';
+                    roleBadge.className = 'text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-white/20 text-white';
+                }
+                if (listTitle) listTitle.textContent = 'Riwayat Tugas yang Sudah Diupload';
+            }
+
+            updateSelectedTaskInfo();
+
+            const submissions = getStoredSubmissions();
+            if (!listEl) return;
+
+            if (submissions.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-6 text-center rounded-xl border-2 border-dashed border-slate-200 text-slate-500 text-xs font-bold">
+                        Belum ada file jawaban tugas yang dikumpulkan.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = submissions.map(sub => `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="min-w-0 space-y-0.5">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-emerald-100 text-[#26890c]">Terkumpul</span>
+                            <span class="text-[11px] font-extrabold text-[#191627]">${sub.studentName} (${sub.studentKelas})</span>
+                            <span class="text-[10px] text-slate-400">• ${sub.submittedAt}</span>
+                        </div>
+                        <div class="text-xs font-black text-[#e21b3c] truncate">Tugas: ${sub.taskTitle}</div>
+                        <div class="text-[11px] text-slate-600 truncate">
+                            File: <strong>${sub.fileName}</strong> (${sub.fileSize}) — "${sub.note}"
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <button type="button" onclick="openSubmittedFile('${sub.id}')"
+                                class="px-3 py-1.5 rounded-lg bg-[#1368ce] hover:bg-[#0f54a8] text-white text-[11px] font-extrabold flex items-center gap-1 cursor-pointer">
+                            <i class="ph-bold ph-file-arrow-down"></i> Buka File
+                        </button>
+                        <button type="button" onclick="deleteSubmission('${sub.id}')"
+                                class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-[11px] font-extrabold cursor-pointer"
+                                title="Hapus Pengumpulan">
+                            <i class="ph-bold ph-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /* =========================================================
+           7. UTILITAS TOAST & INISIALISASI HALAMAN
+           ========================================================= */
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            box.classList.remove('opacity-0', 'translate-y-6');
+            box.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-6');
+                box.classList.remove('opacity-100', 'translate-y-0');
+            }, 3200);
+        }
+
+        function toggleLanguageBadge() {
+            const label = document.getElementById('lang-label');
+            if (label.textContent === 'ID') {
+                label.textContent = 'EN';
+                showToast('Language switched to English (EN).');
+            } else {
+                label.textContent = 'ID';
+                showToast('Bahasa diubah ke Bahasa Indonesia (ID).');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderTkaMatrixTable('Semua', '');
+            renderMathChaptersGrid('');
+            renderPdfTasksUI();
+        });
+    </script>
+</body>
+</html>
